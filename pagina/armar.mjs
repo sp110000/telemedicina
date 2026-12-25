@@ -74,7 +74,7 @@ const foto = (p, alt) => {
 const agenda = (p) => (p.horario ? ` data-horario="${JSON.stringify(p.horario)}"` : "");
 
 function anuncio(p) {
-  return `<li class="anuncio" data-profesion="${e(p.profesion)}"${agenda(p)}><a href="/${p.ruta}/"><span class="marco">${foto(p, "")}<span class="estado"><span class="punto"></span>Disponible ahora</span></span><h2>${e(p.nombre)}</h2></a><p class="suave">${e(p.profesion)}</p><p><b>${pesos(p.precio)}</b></p></li>`;
+  return `<li class="anuncio" data-profesion="${e(p.profesion)}"${agenda(p)}><a href="/${p.ruta}/"><span class="marco">${foto(p, "")}<span class="estado"><span class="punto"></span><span></span></span></span><div><h2>${e(p.nombre)}</h2><p class="suave">${e(p.profesion)}</p><p><b>${pesos(p.precio)}</b></p></div></a></li>`;
 }
 
 function perfil(p) {
@@ -84,7 +84,7 @@ function perfil(p) {
       ${foto(p, `Foto de ${e(p.nombre)}`)}
       <div><h1>${e(p.nombre)}</h1><p>${e(p.profesion)}</p><p class="suave">Registro ${e(p.registro)}</p>${p.sobre ? `<p class="sobre">${e(p.sobre)}</p>` : ""}
         <p class="precio"><b>${pesos(p.precio)}</b>${p.horario ? `, ${p.duracion} minutos` : " por consulta"}, por videollamada</p>
-        <div class="citas"><a class="boton" href="https://wa.me/${p.whatsapp}?text=${mensaje}" target="_blank" rel="noopener noreferrer"><span class="punto"></span><b>Pedir cita por WhatsApp</b></a><p class="cuando">Pregúntale qué horarios tiene.</p></div>
+        <div class="citas"><p class="estado"><span class="punto"></span><span></span></p><a class="boton" href="https://wa.me/${p.whatsapp}?text=${mensaje}" target="_blank" rel="noopener noreferrer"><span class="punto"></span><b>Pedir cita por WhatsApp</b></a><p class="cuando">Pregúntale qué horarios tiene.</p></div>
       </div>
     </article>`;
 }
