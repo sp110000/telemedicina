@@ -8,6 +8,9 @@ on:
     paths: [pagina/**, .github/workflows/pagina.yml]
   # Después de cambiar la lista de profesionales.
   workflow_dispatch:
+  # 5:17 a. m. en Colombia: retira los planes vencidos.
+  schedule:
+    - cron: "17 10 * * *"
 
 permissions:
   contents: read
@@ -28,6 +31,8 @@ jobs:
       - run: node pagina/armar.mjs _pagina
         env:
           TELEMEDICINA_PROFESIONALES: ${{ vars.TELEMEDICINA_PROFESIONALES }}
+          TELEMEDICINA_CONTACTO: ${{ vars.TELEMEDICINA_CONTACTO }}
+          TELEMEDICINA_PLAN: ${{ vars.TELEMEDICINA_PLAN }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _pagina

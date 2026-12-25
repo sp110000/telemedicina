@@ -14,19 +14,35 @@ Página de https://telemedicina.historiasclinicas.net: solución temporal sin se
 El día que haya servidor para la plataforma, usa la misma dirección: se cambia el DNS y los enlaces siguen sirviendo.
 
 ## Encenderla
-En **este repositorio** → Settings → Secrets and variables → Actions → **Variables**, crea `TELEMEDICINA_PROFESIONALES` con **una línea por profesional** y cinco datos separados por `|`:
+En **este repositorio** → Settings → Secrets and variables → Actions → **Variables**:
+
+| Variable | Para qué |
+|---|---|
+| `TELEMEDICINA_PROFESIONALES` | La lista: una línea por persona |
+| `TELEMEDICINA_CONTACTO` | Opcional. WhatsApp al que te escriben los profesionales que quieren publicarse. Sin él, el botón lleva al contacto de la academia |
+| `TELEMEDICINA_PLAN` | Opcional. Lo que cobras al mes, solo números. Sin él, no se muestra precio |
 
 ```
-Nombre completo | Profesión | Registro | WhatsApp | Precio
-Ana Ficticia | Médica general | 000001 | 573000000001 | 50000
-Luis Ficticio | Psicólogo | 000002 | 573000000002 | 80000
+Ana Ficticia | Médica general | 000001 | 573000000001 | 50000 | horario: lun-vie 8-12 14-18; sab 8-12 | hasta: 2027-01-31
+Luis Ficticio | Psicólogo | 000002 | 573000000002 | 80000 | horario: lun-jue 17-20:30 | duracion: 45 | sobre: Terapia para adultos.
 ```
 
-- WhatsApp: `57` y diez dígitos. Precio: solo números, en pesos. **Todo será público.**
-- Aparecen en el orden de la lista. Cada botón abre el WhatsApp de esa persona.
-- Una línea con errores no se publica; «Publicar la página» avisa cuál es. El registro de esa publicación es público y muestra la lista completa: no pongas ahí nada que no quieras publicar.
+Los cinco primeros datos son obligatorios y van en ese orden: nombre, profesión, registro, WhatsApp (`57` y diez dígitos) y precio (solo números). Los demás son opcionales, en cualquier orden:
 
-Vuelve a ejecutar «Publicar la página» después de cada cambio. Para retirar a alguien, borra su línea. Sin ninguna válida, la página vuelve a «en preparación».
+| Dato | Ejemplo |
+|---|---|
+| `horario` | `lun-vie 8-12 14-18; sab 8-12`, en hora de Colombia de 0 a 24. **Sin él no salen la agenda ni «Disponible ahora»** |
+| `duracion` | Minutos por consulta, de 10 a 120. Si falta, 30 |
+| `sobre` | Una frase, hasta 200 letras |
+| `foto` | `ana.jpg`: súbela a `pagina/sitio/fotos/`, cuadrada y con su permiso |
+| `hasta` | Último día pagado, `2027-01-31`. Después el perfil sale solo |
+
+- **«Disponible ahora»** aparece mientras la persona está en su horario. No sabe si está ocupada: por eso ella confirma por WhatsApp. Si no va a atender, quítale el `horario`.
+- La agenda propone horas, no las reserva. Dos pacientes pueden pedir la misma.
+- **Todo lo de la lista será público**, también en el registro de cada publicación, incluida la fecha `hasta`.
+- Una línea con errores no se publica, y un dato opcional mal escrito se deja por fuera. «Publicar la página» avisa el número de línea.
+
+Vuelve a ejecutar «Publicar la página» después de cada cambio. Para retirar a alguien, borra su línea. Cada madrugada se publica sola para retirar los planes vencidos. GitHub apaga esa tarea si el repositorio pasa 60 días sin cambios; se reactiva en Actions.
 
 ## Antes de agregar a un profesional
 1. Comprueba su título y su registro (en el ReTHUS, si su profesión está ahí).
@@ -35,7 +51,9 @@ Vuelve a ejecutar «Publicar la página» después de cada cambio. Para retirar 
 4. Acepta esta guía y la política: si la consulta no se pudo hacer, el paciente elige otra hora o recibe su dinero.
 5. Cobra en su propia cuenta y lleva la historia clínica en su propio consultorio. No compartan pacientes, claves ni enlaces de Meet.
 
-La página no reparte pagos ni comisiones, y no ve las citas de nadie.
+6. Es un directorio pagado, y la página lo dice. Cobra una tarifa fija por publicar, no por paciente, y pregúntale a tu abogado por las reglas de publicidad y ética médica.
+
+La página no cobra a los profesionales: tú recibes su pago por fuera y pones la fecha `hasta`. Tampoco reparte dinero ni ve las citas.
 
 ## Cada cita
 1. **Acuerda la hora** por WhatsApp y envía los datos de la cuenta.

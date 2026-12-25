@@ -2,18 +2,18 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Telemedicina de historiasclinicas.net, en preparación: consulta con un médico por videollamada desde el navegador. No es para urgencias; en Colombia, llama al 123.">
-  <meta name="theme-color" content="#ffffff">
-  <title>Telemedicina: consulta con un médico desde donde estés</title>
+  <meta name="description" content="Telemedicina de historiasclinicas.net: consulta con un profesional de la salud por videollamada desde el navegador. No es para urgencias; en Colombia, llama al 123.">
+  <meta name="theme-color" content="#007468">
+  <title>Telemedicina: consulta con un profesional de la salud desde donde estés</title>
   <link rel="canonical" href="https://telemedicina.historiasclinicas.net/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="historiasclinicas.net">
   <meta property="og:locale" content="es_CO">
   <meta property="og:url" content="https://telemedicina.historiasclinicas.net/">
-  <meta property="og:title" content="Telemedicina: consulta con un médico desde donde estés">
-  <meta property="og:description" content="Servicio en preparación: consulta con un médico por videollamada, desde el navegador. No es para urgencias; en Colombia, llama al 123.">
+  <meta property="og:title" content="Telemedicina: consulta con un profesional de la salud desde donde estés">
+  <meta property="og:description" content="Consulta con un profesional de la salud por videollamada, desde el navegador. No es para urgencias; en Colombia, llama al 123.">
   <meta property="og:image" content="https://telemedicina.historiasclinicas.net/compartir.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -24,155 +24,163 @@
   <style>
     @font-face { font-family: Instrument; font-weight: 400; font-display: swap; src: url(fuentes/InstrumentSans_400Regular.ttf); }
     @font-face { font-family: Instrument; font-weight: 600; font-display: swap; src: url(fuentes/InstrumentSans_600SemiBold.ttf); }
-
-    /* Mismo sistema que historiasclinicas.net/conoce.html: tinta, papel y el pulso naranja. */
-    :root { --fondo: #ffffff; --tinta: #051a36; --suave: #52627a; --linea: #d5dde8; --papel: #f1f5fa; --pulso: #ff6a13; --noche: #020d1f; }
-
+    :root { --verde: #007468; --hondo: #00574e; --claro: #e0f3f0; --tinta: #14293d; --suave: #54667a; --linea: #d3dde4; --fondo: #eef3f5; --si: #13803d; }
     *, *::before, *::after { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; }
-    body { margin: 0; background: var(--fondo); color: var(--tinta); font: 400 19px/1.55 Instrument, system-ui, sans-serif; overflow-x: clip; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body { margin: 0; background: var(--fondo); color: var(--tinta); font: 400 17px/1.5 Instrument, system-ui, sans-serif; overflow-x: clip; }
     h1, h2, h3, p, ul, ol { margin: 0; }
-    h1, h2, h3 { font-weight: 600; text-wrap: balance; }
-    a { color: inherit; text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
-    :focus-visible { outline: 3px solid var(--pulso); outline-offset: 4px; border-radius: 4px; }
-    .ancho { width: min(1240px, 100% - 44px); margin-inline: auto; }
+    ul, ol { list-style: none; padding: 0; }
+    h1, h2, h3 { font-weight: 600; line-height: 1.2; text-wrap: balance; }
+    a { color: var(--verde); text-underline-offset: 3px; }
+    button, input, select { font: inherit; color: inherit; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid #ff6a13; outline-offset: 2px; }
+    .ancho { width: min(1080px, 100% - 32px); margin-inline: auto; }
     .suave { color: var(--suave); }
 
-    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 20px; }
-    .marca { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; text-decoration: none; }
-    .marca img { border-radius: 9px; }
-    header > a:last-child { font-size: 17px; font-weight: 600; padding-block: 10px; }
-    @media (max-width: 430px) { .marca { font-size: 16px; } header > a:last-child { font-size: 16px; } }
+    .cabeza { background: var(--verde); color: #fff; }
+    .cabeza a { color: #fff; }
+    .cabeza :focus-visible { outline-color: #fff; }
+    .barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; }
+    .marca { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 600; font-size: clamp(16px, 4.7vw, 20px); line-height: 1.15; text-decoration: none; }
+    .marca img { background: #fff; border-radius: 12px; padding: 4px; }
+    .marca small { display: block; font-size: 14px; font-weight: 400; }
+    .barra > a:last-child { flex: none; font-size: 15px; font-weight: 600; padding-block: 12px; }
+    .lema { padding-block: 24px 84px; }
+    h1 { font-size: clamp(30px, 4.6vw, 46px); letter-spacing: -.025em; max-width: 17em; }
+    .lema p { margin-top: 10px; font-size: 18px; max-width: 38em; }
 
-    .urgencias { background: #b42318; color: #fff; font-size: 18px; line-height: 1.4; }
-    .urgencias p { padding-block: 13px; }
-    .urgencias a { font-weight: 600; white-space: nowrap; }
-    .urgencias :focus-visible { outline-color: #fff; }
+    .lista { margin-top: -56px; }
+    .buscar { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; background: #fff; border-radius: 10px; padding: 12px; margin-bottom: 14px; border: 1px solid var(--linea); }
+    .buscar input[type=search], .buscar select { flex: 1 1 210px; min-width: 0; height: 48px; border: 1px solid #81919e; border-radius: 6px; padding: 0 12px; background: #fff; }
+    .buscar label { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; }
+    .buscar input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--si); }
+    .aviso { background: #fff; border: 1px solid var(--linea); border-radius: 10px; padding: 24px; }
 
-    .portada { display: grid; gap: clamp(28px, 4vw, 48px); padding-block: clamp(28px, 5vw, 64px) 0; }
-    h1 { font-size: clamp(40px, 6.6vw, 92px); line-height: 1.02; letter-spacing: -.045em; max-width: 10.5em; }
-    .entrada { font-size: clamp(20px, 2vw, 24px); line-height: 1.45; max-width: 31em; }
-    .estado { background: var(--papel); border-radius: 28px 28px 28px 6px; padding: 22px 26px; }
-    .estado strong { display: block; font-size: 21px; font-weight: 600; }
+    .persona { display: grid; background: #fff; border: 1px solid var(--linea); border-radius: 10px; margin-bottom: 14px; }
+    .datos { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 4px 16px; align-content: start; padding: 20px 18px; overflow-wrap: anywhere; }
+    .foto { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; background: var(--claro); color: var(--hondo); display: grid; place-items: center; font-size: 30px; font-weight: 600; }
+    .persona h2 { font-size: 22px; letter-spacing: -.01em; }
+    .sobre { grid-column: 1 / -1; margin-top: 10px; }
+    .hechos { grid-column: 1 / -1; display: grid; margin-top: 12px; }
+    .hechos div { display: flex; justify-content: space-between; gap: 16px; padding-block: 8px; border-top: 1px solid var(--linea); }
+    .hechos dt { color: var(--suave); }
+    .hechos dd { margin: 0; font-weight: 600; text-align: right; }
+    dl { margin: 0; }
 
-    .pedir { display: inline-block; justify-self: start; margin-block: 10px 4px; padding: 14px 24px; border-radius: 999px; background: var(--tinta); color: #fff; font-weight: 600; text-decoration: none; }
-    .nota { align-self: center; color: var(--suave); }
-    .profesionales { list-style: none; padding: 0; border-bottom: 1px solid var(--linea); }
-    .profesionales li { display: grid; gap: 4px 32px; padding-block: 22px; border-top: 1px solid var(--linea); overflow-wrap: anywhere; }
-    .profesionales h2 { font-size: 26px; line-height: 1.2; letter-spacing: -.02em; }
-    .precio { font-size: 21px; font-weight: 600; }
-    @media (min-width: 760px) { .profesionales li { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; } }
+    .citas { display: grid; gap: 14px; align-content: start; padding: 18px; border-top: 1px solid var(--linea); min-width: 0; }
+    .boton { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 10px 18px; border-radius: 6px; background: var(--verde); color: #fff; font-weight: 600; font-size: 18px; text-align: center; text-decoration: none; }
+    .boton:hover { background: var(--hondo); }
+    .ahora .boton { background: var(--si); }
+    .ahora .boton:hover { background: #0d6530; }
+    .punto { display: none; width: 11px; height: 11px; border-radius: 50%; background: #fff; }
+    .ahora .punto { display: block; animation: late 2s ease-out infinite; }
+    @keyframes late { from { box-shadow: 0 0 0 0 #fffc; } to { box-shadow: 0 0 0 11px #fff0; } }
+    .cuando { font-size: 16px; text-align: center; color: var(--suave); }
+    .agenda { display: grid; grid-template-columns: 30px minmax(0, 1fr) 30px; }
+    .agenda > button { padding: 0; height: 46px; border: 0; border-radius: 6px; background: none; color: var(--verde); font-size: 28px; line-height: 1; cursor: pointer; }
+    .agenda > button:hover { background: var(--claro); }
+    .agenda > button:disabled { visibility: hidden; }
+    .dias { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .dia h3 { min-height: 46px; font-size: 15px; text-align: center; }
+    .dia h3 span { display: block; font-weight: 400; color: var(--suave); }
+    .dia a, .dia i { display: grid; place-items: center; min-height: 44px; margin-top: 6px; border-radius: 6px; font-size: 15px; font-style: normal; }
+    .dia a { background: var(--claro); color: var(--hondo); font-weight: 600; text-decoration: none; }
+    .dia a:hover { background: var(--hondo); color: #fff; }
+    .dia i { color: #a3b0ba; }
+    .mas { justify-self: center; min-height: 44px; border: 0; background: none; color: var(--verde); font-weight: 600; cursor: pointer; }
+    .pie { font-size: 15px; color: var(--suave); }
 
-    /* El pulso une a las dos personas: es la videollamada. */
-    .escena { display: block; width: 100vw; height: clamp(190px, 27vw, 380px); margin: clamp(20px, 4vw, 48px) 0 0 calc(50% - 50vw); background: var(--noche); }
-
-    .tramo { padding-block: clamp(64px, 9vw, 128px); }
-    .grande { font-size: clamp(36px, 5.4vw, 72px); line-height: 1.02; letter-spacing: -.045em; }
-    .pasos { list-style: none; counter-reset: paso; padding: 0; margin-top: 44px; border-bottom: 1px solid var(--linea); }
-    .pasos li { counter-increment: paso; display: grid; grid-template-columns: 2.2em minmax(0, 1fr); padding-block: 24px; border-top: 1px solid var(--linea); }
-    .pasos li::before { content: counter(paso); color: #c2410c; font-weight: 600; font-size: 26px; line-height: 1.2; }
-    .pasos h3 { font-size: 26px; line-height: 1.2; letter-spacing: -.02em; }
-
-    .dudas { display: grid; gap: 44px; padding-bottom: clamp(64px, 9vw, 128px); }
-    .dudas h2 { font-size: 26px; line-height: 1.2; letter-spacing: -.02em; margin-bottom: 10px; }
-
-    .fin { background: var(--noche); color: #f4f8ff; padding-block: clamp(56px, 8vw, 104px); }
-    .enlaces { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 36px; }
-    .enlaces a { padding-block: 10px; }
+    .tramo { padding-top: 56px; }
+    .tramo > h2 { font-size: 30px; letter-spacing: -.02em; }
+    .pasos { counter-reset: p; display: grid; gap: 22px 28px; margin-top: 22px; }
+    .pasos li { counter-increment: p; display: grid; align-content: start; grid-template-columns: 40px minmax(0, 1fr); gap: 2px 14px; }
+    .pasos li::before { content: counter(p); grid-row: span 2; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--verde); color: #fff; font-weight: 600; }
+    .pasos h3 { font-size: 19px; padding-top: 8px; }
+    .dudas { margin-top: 16px; border-bottom: 1px solid #b9c6cf; }
+    details { border-top: 1px solid #b9c6cf; }
+    summary { padding-block: 15px; font-weight: 600; font-size: 18px; cursor: pointer; }
+    details p { padding-bottom: 18px; max-width: 44em; }
+    .oferta { margin-top: 64px; background: var(--hondo); color: #fff; }
+    .oferta .ancho { display: grid; gap: 22px; padding-block: 44px; }
+    .oferta h2 { font-size: 30px; letter-spacing: -.02em; }
+    .oferta p { margin-top: 8px; max-width: 36em; }
+    .oferta .boton { background: #fff; color: var(--hondo); }
+    .oferta .boton:hover { background: var(--claro); }
+    .oferta :focus-visible { outline-color: #fff; }
+    footer { display: flex; flex-wrap: wrap; gap: 0 24px; padding-block: 22px 40px; }
+    footer a { padding-block: 11px; }
 
     @media (min-width: 760px) {
-      .abajo { display: grid; grid-template-columns: 1.15fr 1fr; gap: 56px; align-items: start; }
-      .pasos li { grid-template-columns: 2.2em minmax(0, 1fr) minmax(0, 1.25fr); column-gap: 24px; }
-      .dudas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .barra { padding-block: 18px; }
+      .marca { gap: 12px; font-size: 23px; }
+      .barra > a:last-child { font-size: 16px; }
+      .agenda { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+      .lema { padding-block: 34px 104px; }
+      .persona { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); }
+      .datos { grid-template-columns: 104px minmax(0, 1fr); padding: 26px; }
+      .foto { width: 104px; height: 104px; font-size: 36px; }
+      .citas { border-top: 0; border-left: 1px solid var(--linea); padding: 26px 20px; }
+      .pasos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .pasos li { grid-template-columns: 1fr; }
+      .pasos li::before { grid-row: auto; }
+      .oferta .ancho { grid-template-columns: 1fr auto; align-items: center; }
+      .oferta .boton { padding-inline: 30px; }
     }
-    @media (max-width: 759px) { .abajo { display: grid; gap: 28px; } .pasos p { grid-column: 2; margin-top: 6px; } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .ahora .punto { animation: none; } }
   </style>
+  <script type="module" src="agenda.js"></script>
 </head>
 <body>
-  <div class="urgencias"><p class="ancho">No es para urgencias. Si tu vida o la de alguien está en riesgo, en Colombia <a href="tel:123">llama al 123</a>.</p></div>
-  <header class="ancho">
-    <a class="marca" href="https://www.historiasclinicas.net/"><img src="logo-hc-96.png" width="38" height="38" alt="">historiasclinicas.net</a>
-    <a href="https://www.historiasclinicas.net/conoce.html">Qué es</a>
+  <header class="cabeza">
+    <div class="ancho barra">
+      <a class="marca" href="https://www.historiasclinicas.net/"><img src="logo-hc-96.png" width="50" height="50" alt=""><span>historiasclinicas.net<small>Telemedicina</small></span></a>
+      <a href="#publicar">Soy profesional</a>
+    </div>
+    <div class="ancho lema">
+      <h1>Encuentra un profesional de la salud y habla por videollamada</h1>
+      <p>Elige la hora y confírmala por WhatsApp. Si es una urgencia, <a href="tel:123">llama al 123</a>.</p>
+    </div>
   </header>
+
   <main>
-    <section class="portada ancho">
-      <h1><!--preparacion-->Consulta con un médico desde donde estés<!--/preparacion--><!--abierta Consulta por videollamada desde donde estés /abierta--></h1>
-      <div class="abajo">
-        <p class="entrada"><!--preparacion-->Una videollamada con un médico, desde el celular o el computador.<!--/preparacion--><!--abierta Elige quién te atiende, desde el celular o el computador. Cada profesional maneja su propia agenda. /abierta--></p>
-        <!--preparacion--><div class="estado">
-          <strong>Servicio en preparación</strong>
-          <p>Todavía no se pueden pedir consultas. Esta página explica cómo funcionará.</p>
-        </div><!--/preparacion--><!--abierta <p class="nota">Por WhatsApp solo se acuerdan la hora y el pago. No envíes síntomas, exámenes ni tu documento: eso se habla en la consulta.</p> /abierta-->
-      </div>
-      <!--abierta <ul class="profesionales" aria-label="Profesionales disponibles">
-        {{PROFESIONALES}}
-      </ul> /abierta-->
-      <svg class="escena" viewBox="54 0 1600 380" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Un paciente en su celular y un médico en su computador, unidos por la videollamada">
-        <!-- El paciente, en su celular -->
-        <rect x="452" y="52" width="164" height="290" rx="26" fill="#f4f8ff"/>
-        <rect x="462" y="62" width="144" height="270" rx="18" fill="#1d3f6e"/>
-        <clipPath id="c"><rect x="462" y="62" width="144" height="270" rx="18"/></clipPath>
-        <g clip-path="url(#c)"><path d="M450 340v-26c0-46 36-74 84-74s84 28 84 74v26z" fill="#ff6a13"/><path d="M516 214h36v36a18 18 0 0 1-36 0z" fill="#c98a63"/><circle cx="534" cy="186" r="40" fill="#e3a47c"/><path d="M492 190c-6-48 18-66 44-66s48 20 40 64c-6-22-20-32-34-36-16 12-36 14-50 38z" fill="#2a1a12"/></g>
-        <!-- El médico, en su computador -->
-        <rect x="826" y="60" width="384" height="250" rx="20" fill="#f4f8ff"/>
-        <rect x="838" y="72" width="360" height="226" rx="11" fill="#d5dde8"/>
-        <path d="M780 318h476l-20 24a14 14 0 0 1-11 5H811a14 14 0 0 1-11-5z" fill="#b9c6d8"/>
-        <clipPath id="m"><rect x="838" y="72" width="360" height="226" rx="11"/></clipPath>
-        <g clip-path="url(#m)"><path d="M898 310v-14c0-44 46-68 120-68s120 24 120 68v14z" fill="#fff"/><path d="M992 224l26 42 26-42z" fill="#3f7fc4"/><path d="M998 196h40v32a20 20 0 0 1-40 0z" fill="#a96f4c"/><circle cx="1018" cy="164" r="44" fill="#c48a64"/><path d="M972 160c0-40 22-54 48-54s46 16 44 54c-8-16-16-24-26-26-20 8-50 4-66 26z" fill="#141c28"/><path d="M976 232c-6 34 0 48 14 52m70-52c4 22 2 34-4 42" fill="none" stroke="#051a36" stroke-width="5" stroke-linecap="round"/><circle cx="1055" cy="280" r="7" fill="none" stroke="#051a36" stroke-width="5"/></g>
-        <!-- El pulso -->
-        <path d="M-600 200H442M626 200h38q12-14 24 0h14l8 9 13-76 15 110 11-43h18q16-26 34 0h15M1220 200H2200" fill="none" stroke="#ff6a13" stroke-width="4" stroke-linejoin="round"/>
-      </svg>
+    <section class="ancho lista" aria-label="Profesionales">
+      {{LISTA}}
     </section>
 
-    <section class="tramo ancho">
-      <h2 class="grande"><!--preparacion-->Cómo funcionará<!--/preparacion--><!--abierta Cómo funciona /abierta--></h2>
-      <!--preparacion--><ol class="pasos">
-        <li><h3>Elige un horario</h3><p class="suave">Verás los horarios que el médico tenga libres, en hora de Colombia.</p></li>
-        <li><h3>Cuenta qué necesitas</h3><p class="suave">Tus datos, un motivo breve y tu consentimiento para la atención a distancia. No tendrás que crear una contraseña.</p></li>
-        <li><h3>Paga por transferencia</h3><p class="suave">El precio se mostrará antes de reservar. La cita se confirma cuando se verifica el pago.</p></li>
-        <li><h3>Entra a la videollamada</h3><p class="suave">Pruebas la cámara y el micrófono, esperas en la sala y el médico te admite.</p></li>
-        <li><h3>Recibe tus documentos</h3><p class="suave">Descargas en PDF lo que el médico te entregue y, si hace falta, reservas un control.</p></li>
-      </ol><!--/preparacion--><!--abierta <ol class="pasos">
-        <li><h3>Pide tu cita</h3><p class="suave">Elige un profesional y escríbele por WhatsApp el día y la hora que prefieres. Te dirá qué horarios tiene, en hora de Colombia.</p></li>
-        <li><h3>Paga por transferencia</h3><p class="suave">El profesional te envía los datos de la cuenta. La cita se confirma cuando verifica el pago en el banco.</p></li>
-        <li><h3>Recibe tu enlace</h3><p class="suave">Te llega un enlace de Google Meet solo para tu cita. No lo compartas.</p></li>
-        <li><h3>Entra a la videollamada</h3><p class="suave">Ten a la mano tu documento. El profesional confirma quién eres y te pide el consentimiento antes de empezar.</p></li>
-        <li><h3>Recibe tus documentos</h3><p class="suave">El profesional te entrega en PDF los documentos de tu consulta.</p></li>
-      </ol> /abierta-->
+    <section class="ancho tramo">
+      <h2>Cómo funciona</h2>
+      <ol class="pasos">
+        <li><h3>Elige la hora</h3><p class="suave">Se abre WhatsApp con el mensaje escrito. El profesional te confirma si puede.</p></li>
+        <li><h3>Paga por transferencia</h3><p class="suave">Le pagas directamente a él o ella. Tu cita queda lista cuando ve el pago en su banco.</p></li>
+        <li><h3>Entra a la videollamada</h3><p class="suave">Te envía un enlace de Google Meet solo para ti. Ten tu documento a la mano.</p></li>
+        <li><h3>Recibe tus documentos</h3><p class="suave">Te entrega en PDF los documentos de tu consulta.</p></li>
+      </ol>
     </section>
 
-    <section class="ancho dudas">
-      <div>
-        <h2>¿Sirve para todo?</h2>
-        <p class="suave">No. Hay síntomas que necesitan un examen en persona. Si es tu caso, <!--preparacion-->el médico<!--/preparacion--><!--abierta el profesional /abierta--> te lo dirá.</p>
+    <section class="ancho tramo">
+      <h2>Preguntas</h2>
+      <div class="dudas">
+        <details><summary>¿Qué necesito para la videollamada?</summary><p class="suave">Un celular o computador con cámara y micrófono, buena conexión, un lugar tranquilo y tu documento. En el celular, instala antes Google Meet.</p></details>
+        <details><summary>¿Qué puedo escribir por WhatsApp?</summary><p class="suave">Solo la hora y el pago. No envíes síntomas, exámenes ni tu documento: eso se habla en la consulta.</p></details>
+        <details><summary>¿Quién ve la videollamada?</summary><p class="suave">En la llamada están solo tú y el profesional, que no la graba. Pasa por Google Meet, un servicio de Google que maneja los datos de conexión según sus políticas.</p></details>
+        <details><summary>¿Y si falla la llamada?</summary><p class="suave">El profesional te llama al celular y acuerdan cómo seguir. Si no se pudo hacer la consulta, eliges otra hora o te devuelve el dinero.</p></details>
+        <details><summary>¿Sirve para todo?</summary><p class="suave">No. Hay síntomas que necesitan un examen en persona. Si es tu caso, el profesional te lo dirá.</p></details>
+        <details><summary>¿Cómo se eligen los profesionales?</summary><p class="suave">Este es un directorio pagado: los profesionales pagan por publicar su perfil. Aparecer aquí no es una recomendación. Cada uno presta su propio servicio y responde por él.</p></details>
       </div>
-      <div>
-        <h2>¿Qué necesitaré?</h2>
-        <p class="suave">Un celular o computador con cámara y micrófono, buena conexión, un lugar tranquilo y tu documento de identidad.<!--abierta  En el celular, instala antes la aplicación Google Meet. /abierta--></p>
-      </div><!--abierta 
-      <div>
-        <h2>¿Quién ve la videollamada?</h2>
-        <p class="suave">En la llamada están solo tú y el profesional, que no la graba. La llamada pasa por Google Meet, un servicio de Google que maneja los datos de conexión según sus políticas.</p>
-      </div>
-      <div>
-        <h2>¿Y si falla la llamada?</h2>
-        <p class="suave">Si falla la conexión, el profesional te llama al celular y acuerdan cómo seguir. Si no se pudo hacer la consulta, eliges otra hora o te devuelve el dinero.</p>
-      </div> /abierta-->
-      <div>
-        <h2>¿Y para una urgencia?</h2>
-        <p class="suave">No uses este servicio. En Colombia, <a href="tel:123">llama al 123</a> o ve a urgencias.</p>
+    </section>
+
+    <section class="oferta" id="publicar">
+      <div class="ancho">
+        <div><h2>¿Eres profesional de la salud?</h2><p>Publica tu perfil con tu horario y tu precio. Los pacientes te escriben a tu WhatsApp y te pagan a ti, sin comisión por consulta.{{PLAN}}</p></div>
+        <a class="boton" href="{{CONTACTO}}">Publicar mi perfil</a>
       </div>
     </section>
   </main>
-  <footer class="fin">
-    <div class="ancho">
-      <h2 class="grande">¿Tienes una pregunta sobre el servicio?</h2>
-      <nav class="enlaces" aria-label="Información">
-        <a href="https://academia.historiasclinicas.net/contacto">Escríbenos</a>
-        <a href="https://academia.historiasclinicas.net/politicas">Términos y políticas</a>
-        <a href="https://www.historiasclinicas.net/">Abrir historiasclinicas.net</a>
-      </nav>
-    </div>
+  <footer class="ancho">
+    <a href="https://academia.historiasclinicas.net/contacto">Escríbenos</a>
+    <a href="https://academia.historiasclinicas.net/politicas">Términos y políticas</a>
+    <a href="https://www.historiasclinicas.net/conoce.html">Qué es historiasclinicas.net</a>
   </footer>
 </body>
 </html>
