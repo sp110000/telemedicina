@@ -94,9 +94,34 @@ function buscador(lista) {
   return `<div class="buscar" role="search" hidden><input type="search" aria-label="Buscar por nombre o profesión" placeholder="Nombre o profesión"><select aria-label="Profesión"><option value="">Todas las profesiones</option>${profesiones.map((x) => `<option>${e(x)}</option>`).join("")}</select><label><input type="checkbox"> Disponibles ahora</label></div>`;
 }
 
+/** El WhatsApp que ya publica la academia y el precio del token (src/lib/precio.ts de la academia). Las variables los cambian. */
+const CONTACTO = "573128096020", TOKEN = "149999";
+
+function publicar(numero, precio) {
+  const mensaje = `Hola, compré historiasclinicas.net y quiero mi anuncio en Telemedicina.
+
+Correo con el que pagué:
+Nombre completo:
+Profesión:
+Registro profesional:
+WhatsApp para pacientes:
+Precio de la consulta:
+Días y horas que atiendo:
+
+Adjunto mi foto y autorizo publicar estos datos, menos el correo.`;
+  return `<div class="lema"><h1>Tu anuncio viene con historiasclinicas.net</h1><p>Compras el programa de historias clínicas y apareces aquí con tu foto, tu horario y tu WhatsApp.</p></div>
+    <p class="precio"><b>${pesos(precio)}</b>, un solo pago por Wompi</p>
+    <ol class="pasos">
+      <li><h2>Compra historiasclinicas.net</h2><p>Ábrelo en el navegador donde vas a trabajar y pulsa «Comprar token»: la compra activa ese navegador.</p><a class="boton" href="https://www.historiasclinicas.net/">Ir a comprar</a></li>
+      <li><h2>Envía tus datos</h2><p>El mensaje ya trae lo que debes llenar. Adjunta una foto cuadrada, de frente.</p><a class="boton claro" href="https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}" target="_blank" rel="noopener noreferrer">Enviar por WhatsApp</a></li>
+      <li><h2>Publicamos tu anuncio</h2><p>Primero verificamos el pago y tu registro profesional.</p></li>
+    </ol>
+    <p class="suave">Los pacientes te escriben y te pagan a ti, sin comisión. Tú respondes por tu servicio y por tu habilitación en telemedicina.</p>`;
+}
+
 /** Todas las páginas: el tablero en «» y un perfil por profesional, cada uno con su dirección. */
 export function paginas(html, profesionales, { contacto = "", plan = "" } = {}) {
-  const numero = movil(contacto), usadas = new Set(["fotos", "fuentes"]);
+  const numero = movil(contacto) ?? CONTACTO, precio = PRECIO.test(monto(plan)) ? monto(plan) : TOKEN, usadas = new Set(["fotos", "fuentes", "publicar"]);
   const lista = profesionales.map((p) => {
     const base = direccion(p.nombre);
     let ruta = base;
@@ -105,12 +130,7 @@ export function paginas(html, profesionales, { contacto = "", plan = "" } = {}) 
     return { ...p, ruta };
   });
   const armar = (partes) => {
-    const todo = {
-      PLAN: PRECIO.test(monto(plan)) ? `: ${pesos(monto(plan))} al mes` : "",
-      CONTACTO: numero ? `https://wa.me/${numero}?text=${encodeURIComponent("Hola, soy profesional de la salud y quiero publicar mi perfil en historiasclinicas.net.")}` : "https://academia.historiasclinicas.net/contacto",
-      ...partes,
-    };
-    return html.replace(/\{\{(\w+)\}\}/g, (_, x) => todo[x]);
+    return html.replace(/\{\{(\w+)\}\}/g, (_, x) => partes[x]);
   };
   const tablero = lista.length
     ? `${lista.length > 1 ? buscador(lista) : ""}<ul class="anuncios" aria-label="Profesionales">
@@ -126,6 +146,7 @@ export function paginas(html, profesionales, { contacto = "", plan = "" } = {}) 
       CUERPO: `<div class="lema"><h1>Consulta de salud por videollamada</h1><p>${lista.length ? "Toca un profesional para ver sus horas y pedir tu cita." : "Muy pronto."}</p></div>\n    ${tablero}`,
     }),
   };
+  r.publicar = armar({ RUTA: "publicar/", TITULO: "Anúnciate como profesional de la salud", DESCRIPCION: "Con la compra de historiasclinicas.net publicas tu anuncio de consultas por videollamada.", CUERPO: publicar(numero, precio) });
   for (const p of lista) r[p.ruta] = armar({ RUTA: `${p.ruta}/`, TITULO: `${e(p.nombre)}, ${e(p.profesion)}: consulta por videollamada`, DESCRIPCION: `Pide una consulta por videollamada con ${e(p.nombre)}, ${e(p.profesion)}.`, CUERPO: perfil(p) });
   return r;
 }

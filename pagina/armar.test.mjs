@@ -10,7 +10,7 @@ const todas = (l, o) => paginas(html, leer(l).profesionales, o);
 const armar = (l, o) => todas(l, o)[""];
 const ANA = "Ana Ficticia | Médica general | 001 | +57 300 000 0001 | 50000";
 const LUIS = "Luis <$&> | Psicólogo | 002 | 573000000002 | 1080000";
-const perfiles = (l) => { const { "": _, ...resto } = todas(l); return Object.values(resto); };
+const perfiles = (l) => { const { "": _, publicar: __, ...resto } = todas(l); return Object.values(resto); };
 
 test("sin ningún profesional válido no se vende nada", () => {
   for (const l of ["", " \n ", "Ana Ficticia | Médica | 001 | 573000000001", "Ana Ficticia | Médica | | 573000000001 | 50000", "Ana Ficticia | Médica | 001 | 3000000001 | 50000", "Ana Ficticia | Médica | 001 | 573000000001 | 50.00", "Ana Ficticia | Médica | 001 | 573000000001 | 0", `${ANA} | hasta: 2026-12-24`]) {
@@ -23,7 +23,7 @@ test("sin ningún profesional válido no se vende nada", () => {
 
 test("tablero: una foto por profesional, en orden, y cada una abre su perfil", () => {
   const t = todas(`${ANA}\r\n\n${LUIS}\n${ANA}`), fotos = t[""].match(/<li class="anuncio".*?<\/li>/gs);
-  assert.deepEqual(Object.keys(t), ["", "ana-ficticia", "luis", "ana-ficticia-2"]);
+  assert.deepEqual(Object.keys(t), ["", "publicar", "ana-ficticia", "luis", "ana-ficticia-2"]);
   assert.deepEqual(fotos.map((x) => /href="\/(.+?)\/"/.exec(x)[1]), ["ana-ficticia", "luis", "ana-ficticia-2"]);
   assert.ok(fotos[0].includes("$50.000 COP") && fotos[0].includes('class="foto"'));
   assert.doesNotMatch(t[""], /wa\.me/);
@@ -103,12 +103,18 @@ test("disponible y próximas horas, siempre en hora de Colombia", () => {
   assert.deepEqual([hora(0), hora(720), hora(810)], ["12:00 a. m.", "12:00 p. m.", "1:30 p. m."]);
 });
 
-test("oferta a profesionales: precio y WhatsApp solo si están configurados", () => {
-  assert.match(armar(ANA), /href="https:\/\/academia\.historiasclinicas\.net\/contacto">Publicar mi perfil</);
-  assert.doesNotMatch(armar(ANA), /al mes/);
-  const p = armar(ANA, { contacto: "573000000009", plan: "30000" });
-  assert.match(p, /Publicar mi perfil: \$30\.000 COP al mes/);
-  assert.match(p, /href="https:\/\/wa\.me\/573000000009\?text=/);
+test("anuncio: viene con la compra del token y solo se paga allá", () => {
+  const { publicar } = todas("");
+  assert.match(publicar, /\$149\.999 COP<\/b>, un solo pago por Wompi/);
+  assert.match(publicar, /class="boton" href="https:\/\/www\.historiasclinicas\.net\/"/);
+  assert.match(publicar, /wa\.me\/573128096020\?text=Hola/);
+  assert.doesNotMatch(publicar, /\{\{|undefined|al mes/);
+  assert.match(armar(""), /href="\/publicar\/"/);
+  const otro = todas(ANA, { contacto: "573000000009", plan: "390.000" }).publicar;
+  assert.match(otro, /\$390\.000 COP/);
+  assert.match(otro, /wa\.me\/573000000009\?/);
+  assert.equal(leer("Publicar | Médica | 001 | 573000000001 | 50000").profesionales.length, 1);
+  assert.ok(todas("Publicar | Médica | 001 | 573000000001 | 50000")["publicar-2"]);
 });
 
 test("solo código y recursos propios, sin formularios", () => {
