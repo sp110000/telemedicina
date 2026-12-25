@@ -45,7 +45,7 @@ function encender(tarjeta) {
     pie.textContent = ahora ? "Está en su horario. Escríbele y te confirma si puede atenderte ya." : primero ? `Atiende ${primero.nombre === "hoy" || primero.nombre === "mañana" ? primero.nombre : `el ${primero.nombre} ${primero.fecha}`} desde las ${hora(primero.horas[0])}, hora de Colombia` : "Pregúntale su próximo horario.";
     const vista = lista.slice(desde, desde + 3), alto = Math.max(1, ...vista.map((d) => d.horas.length)), filas = todo ? alto : Math.min(4, alto);
     dias.replaceChildren(...vista.map((d) => {
-      const c = nodo("div", "", "dia"), h = nodo("h3", d.nombre[0].toUpperCase() + d.nombre.slice(1));
+      const c = nodo("div", "", "dia"), h = nodo("h2", d.nombre[0].toUpperCase() + d.nombre.slice(1));
       h.append(nodo("span", d.fecha)); c.append(h);
       for (let i = 0; i < filas; i++) {
         if (d.horas[i] === undefined) { const v = nodo("i", "–"); v.setAttribute("aria-hidden", "true"); c.append(v); continue; }
@@ -85,8 +85,14 @@ function filtrar(tarjetas) {
 }
 
 if (typeof document !== "undefined") {
-  const tarjetas = [...document.querySelectorAll(".persona")], agendas = tarjetas.filter((t) => t.dataset.horario).map(encender), aplicar = filtrar(tarjetas);
+  const tarjetas = [...document.querySelectorAll(".anuncio")], aplicar = filtrar(tarjetas);
+  const agendas = [...document.querySelectorAll(".persona[data-horario]")].map(encender);
+  for (const t of tarjetas) if (t.dataset.horario) {
+    const horario = JSON.parse(t.dataset.horario);
+    agendas.push(() => t.classList.toggle("ahora", atiende(horario, Date.now())));
+  }
   const refrescar = () => { agendas.forEach((f) => f()); aplicar(); };
+  refrescar();
   setInterval(refrescar, 20_000);
   document.addEventListener("visibilitychange", () => document.hidden || refrescar());
 }

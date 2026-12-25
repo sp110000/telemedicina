@@ -34,10 +34,11 @@ Los cinco primeros datos son obligatorios y van en ese orden: nombre, profesión
 | `horario` | `lun-vie 8-12 14-18; sab 8-12`, en hora de Colombia de 0 a 24. **Sin él no salen la agenda ni «Disponible ahora»** |
 | `duracion` | Minutos por consulta, de 10 a 120. Si falta, 30 |
 | `sobre` | Una frase, hasta 200 letras |
-| `foto` | `ana.jpg`: súbela a `pagina/sitio/fotos/`, cuadrada y con su permiso |
+| `foto` | `ana.jpg`: súbela a `pagina/sitio/fotos/`, de frente, cuadrada, de unos 1000 píxeles, y con su permiso. **Es lo primero que ve el paciente**; sin ella salen las iniciales |
 | `hasta` | Último día pagado, `2027-01-31`. Después el perfil sale solo |
 
 - **«Disponible ahora»** aparece mientras la persona está en su horario. No sabe si está ocupada: por eso ella confirma por WhatsApp. Si no va a atender, quítale el `horario`.
+- Cada profesional tiene su propia dirección para compartir, según su nombre: `telemedicina.historiasclinicas.net/ana-ficticia/`.
 - La agenda propone horas, no las reserva. Dos pacientes pueden pedir la misma.
 - **Todo lo de la lista será público**, también en el registro de cada publicación, incluida la fecha `hasta`.
 - Una línea con errores no se publica, y un dato opcional mal escrito se deja por fuera. «Publicar la página» avisa el número de línea.

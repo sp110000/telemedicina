@@ -4,26 +4,26 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Telemedicina de historiasclinicas.net: consulta con un profesional de la salud por videollamada desde el navegador. No es para urgencias; en Colombia, llama al 123.">
+  <meta name="description" content="{{DESCRIPCION}}">
   <meta name="theme-color" content="#ffffff">
-  <title>Telemedicina: consulta con un profesional de la salud desde donde estés</title>
-  <link rel="canonical" href="https://telemedicina.historiasclinicas.net/">
+  <title>{{TITULO}}</title>
+  <link rel="canonical" href="https://telemedicina.historiasclinicas.net/{{RUTA}}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="historiasclinicas.net">
   <meta property="og:locale" content="es_CO">
-  <meta property="og:url" content="https://telemedicina.historiasclinicas.net/">
-  <meta property="og:title" content="Telemedicina: consulta con un profesional de la salud desde donde estés">
-  <meta property="og:description" content="Consulta con un profesional de la salud por videollamada, desde el navegador. No es para urgencias; en Colombia, llama al 123.">
+  <meta property="og:url" content="https://telemedicina.historiasclinicas.net/{{RUTA}}">
+  <meta property="og:title" content="{{TITULO}}">
+  <meta property="og:description" content="{{DESCRIPCION}}">
   <meta property="og:image" content="https://telemedicina.historiasclinicas.net/compartir.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="historiasclinicas.net: historias clínicas digitales, también sin internet">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="favicon.ico">
-  <link rel="preload" href="fuentes/InstrumentSans_600SemiBold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="preload" href="/fuentes/InstrumentSans_600SemiBold.ttf" as="font" type="font/ttf" crossorigin>
   <style>
-    @font-face { font-family: Instrument; font-weight: 400; font-display: swap; src: url(fuentes/InstrumentSans_400Regular.ttf); }
-    @font-face { font-family: Instrument; font-weight: 600; font-display: swap; src: url(fuentes/InstrumentSans_600SemiBold.ttf); }
+    @font-face { font-family: Instrument; font-weight: 400; font-display: swap; src: url(/fuentes/InstrumentSans_400Regular.ttf); }
+    @font-face { font-family: Instrument; font-weight: 600; font-display: swap; src: url(/fuentes/InstrumentSans_600SemiBold.ttf); }
     /* Los colores de historiasclinicas.net: tinta, papel y el pulso naranja, que aquí solo significa «disponible ahora». */
     :root { --tinta: #051a36; --suave: #52627a; --linea: #d5dde8; --papel: #f1f5fa; --pulso: #ff6a13; }
     *, *::before, *::after { box-sizing: border-box; }
@@ -53,14 +53,31 @@
     .aviso { background: var(--papel); border-radius: 16px; padding: 24px; }
     .aviso h2 { font-size: 22px; margin-bottom: 6px; }
 
-    .persona { display: grid; gap: 22px; padding-block: 26px; border-top: 1px solid var(--linea); }
-    .datos { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 4px 16px; align-content: start; align-items: center; overflow-wrap: anywhere; }
-    .foto { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; background: var(--papel); display: grid; place-items: center; font-size: 26px; font-weight: 600; }
-    .persona h2 { font-size: 26px; letter-spacing: -.02em; }
-    .sobre, .precio { grid-column: 1 / -1; margin-top: 10px; }
-    .precio b { font-weight: 600; font-size: 22px; }
+    /* Tablero: cada profesional es una foto que se toca. */
+    .anuncios { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 156px), 1fr)); gap: 22px 12px; }
+    .anuncio { position: relative; overflow-wrap: anywhere; }
+    .anuncio:only-child { grid-column: 1 / -1; max-width: 420px; }
+    .marco { display: block; position: relative; }
+    .anuncio > a { display: block; text-decoration: none; }
+    .anuncio > a::after { content: ""; position: absolute; inset: 0; }
+    .anuncio:hover h2 { text-decoration: underline; text-underline-offset: 4px; }
+    .anuncio h2 { margin-top: 12px; font-size: 20px; letter-spacing: -.015em; }
+    .anuncio b { font-weight: 600; }
+    .foto { display: grid; place-items: center; width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 14px; object-fit: cover; background: var(--papel); font-size: clamp(54px, 9vw, 92px); font-weight: 600; letter-spacing: -.03em; }
+    .anuncio:only-child .foto { aspect-ratio: 1; }
+    .estado { display: none; position: absolute; bottom: 10px; left: 10px; align-items: center; gap: 8px; padding: 6px 12px; white-space: nowrap; border-radius: 999px; background: var(--pulso); font-size: clamp(13px, 3.6vw, 15px); font-weight: 600; }
+    .ahora .estado { display: flex; }
 
-    .citas { display: grid; gap: 12px; align-content: start; min-width: 0; }
+    /* Perfil: lo que se abre al tocar la foto. */
+    .volver { display: inline-block; padding-block: 10px; margin-bottom: 8px; }
+    .persona { display: grid; gap: 24px; padding-bottom: 32px; overflow-wrap: anywhere; }
+    .persona .foto { aspect-ratio: 1; }
+    .persona h1 { font-size: clamp(32px, 5vw, 46px); }
+    .sobre, .precio { margin-top: 12px; }
+    .precio b { font-weight: 600; font-size: 24px; }
+    .persona .citas { margin-top: 22px; }
+
+    .citas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; min-width: 0; }
     .boton { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 54px; padding: 10px 22px; border-radius: 999px; background: var(--tinta); color: #fff; font-size: 19px; text-align: center; text-decoration: none; }
     .boton b { font-weight: 600; }
     .boton:hover { background: #123463; }
@@ -76,15 +93,15 @@
     .agenda > button:hover { background: var(--papel); }
     .agenda > button:disabled { visibility: hidden; }
     .dias { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-    .dia h3 { min-height: 46px; font-size: 15px; line-height: 1.3; text-align: center; }
-    .dia h3 span { display: block; font-weight: 400; color: var(--suave); }
+    .dia h2 { min-height: 46px; font-size: 15px; line-height: 1.3; text-align: center; }
+    .dia h2 span { display: block; font-weight: 400; color: var(--suave); }
     .dia a, .dia i { display: grid; place-items: center; min-height: 44px; margin-top: 6px; border-radius: 10px; font-size: 15px; font-style: normal; }
     .dia a { background: var(--papel); font-weight: 600; text-decoration: none; }
     .dia a:hover { background: var(--tinta); color: #fff; }
     .dia i { color: #a9b4c2; }
     .mas { justify-self: center; min-height: 44px; border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 
-    .notas { border-top: 1px solid var(--linea); padding-block: 22px 8px; font-size: 16px; color: var(--suave); }
+    .notas { border-top: 1px solid var(--linea); margin-top: 32px; padding-block: 22px 8px; font-size: 16px; color: var(--suave); }
     details { margin-top: 6px; }
     summary { padding-block: 11px; color: var(--tinta); font-weight: 600; cursor: pointer; }
     details li { padding-bottom: 10px; max-width: 44em; }
@@ -94,29 +111,21 @@
     @media (min-width: 760px) {
       header { padding-block: 22px; }
       .lema { padding-block: 24px 32px; }
-      .persona { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 48px; padding-block: 34px; }
-      .datos { grid-template-columns: 96px minmax(0, 1fr); column-gap: 20px; }
-      .foto { width: 96px; height: 96px; font-size: 32px; }
-      .persona h2 { font-size: 30px; }
+      .anuncios { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 34px 20px; }
+      .persona { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 48px; align-items: start; }
       .agenda { grid-template-columns: 44px minmax(0, 1fr) 44px; }
     }
     @media (prefers-reduced-motion: reduce) { .ahora .punto { animation: none; } }
   </style>
-  <script type="module" src="agenda.js"></script>
+  <script type="module" src="/agenda.js"></script>
 </head>
 <body>
   <header class="ancho">
-    <a class="marca" href="https://www.historiasclinicas.net/"><img src="logo-hc-96.png" width="44" height="44" alt="">historiasclinicas.net</a>
+    <a class="marca" href="https://www.historiasclinicas.net/"><img src="/logo-hc-96.png" width="44" height="44" alt="">historiasclinicas.net</a>
     <a href="{{CONTACTO}}">Soy profesional</a>
   </header>
   <main class="ancho">
-    <div class="lema">
-      <h1>Consulta de salud por videollamada</h1>
-      <p>Elige la hora y confírmala por WhatsApp.</p>
-    </div>
-    <section aria-label="Profesionales">
-      {{LISTA}}
-    </section>
+    {{CUERPO}}
     <div class="notas">
       <p>Los profesionales pagan por aparecer aquí; no es una recomendación. ¿Urgencia? <a href="tel:123">Llama al 123</a>.</p>
       <details>

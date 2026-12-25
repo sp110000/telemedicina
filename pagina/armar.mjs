@@ -1,6 +1,6 @@
 // Arma el directorio con la lista de profesionales. Sin ninguno válido, no se vende nada.
 // Uso: TELEMEDICINA_PROFESIONALES="…" node pagina/armar.mjs [carpeta de salida]
-import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const SITIO = fileURLToPath(new URL("./sitio", import.meta.url));
@@ -61,13 +61,28 @@ export function leerProfesionales(lista, hoy = hoyColombia()) {
   return { profesionales, avisos };
 }
 
-function tarjeta(p) {
-  const mensaje = encodeURIComponent(`Hola, quiero pedir una consulta por videollamada con ${p.nombre}. Prefiero este día y hora: `);
+const direccion = (x) => llano(x).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "perfil";
+const foto = (p, alt) => {
+  if (p.foto) return `<img class="foto" src="/fotos/${p.foto}" width="800" height="800" alt="${alt}">`;
   const letras = p.nombre.split(/\s+/).filter((x) => !/\.$/.test(x)).slice(0, 2).map((x) => [...x][0].toUpperCase()).join("");
-  return `<article class="persona" data-numero="${p.whatsapp}" data-nombre="${e(p.nombre)}" data-profesion="${e(p.profesion)}" data-duracion="${p.duracion}"${p.horario ? ` data-horario="${JSON.stringify(p.horario)}"` : ""}>
-        <div class="datos">${p.foto ? `<img class="foto" src="fotos/${p.foto}" width="104" height="104" alt="">` : `<span class="foto" aria-hidden="true">${e(letras)}</span>`}<div><h2>${e(p.nombre)}</h2><p>${e(p.profesion)}</p><p class="suave">Registro ${e(p.registro)}</p></div>${p.sobre ? `<p class="sobre">${e(p.sobre)}</p>` : ""}<p class="precio"><b>${pesos(p.precio)}</b>${p.horario ? `, ${p.duracion} minutos` : " por consulta"}</p></div>
+  return `<span class="foto" aria-hidden="true">${e(letras)}</span>`;
+};
+const agenda = (p) => (p.horario ? ` data-horario="${JSON.stringify(p.horario)}"` : "");
+
+function anuncio(p) {
+  return `<li class="anuncio" data-profesion="${e(p.profesion)}"${agenda(p)}><a href="/${p.ruta}/"><span class="marco">${foto(p, "")}<span class="estado"><span class="punto"></span>Disponible ahora</span></span><h2>${e(p.nombre)}</h2></a><p class="suave">${e(p.profesion)}</p><p><b>${pesos(p.precio)}</b></p></li>`;
+}
+
+function perfil(p) {
+  const mensaje = encodeURIComponent(`Hola, quiero pedir una consulta por videollamada con ${p.nombre}. Prefiero este día y hora: `);
+  return `<a class="volver" href="/">Ver todos los profesionales</a>
+    <article class="persona" data-numero="${p.whatsapp}" data-nombre="${e(p.nombre)}" data-duracion="${p.duracion}"${agenda(p)}>
+      ${foto(p, `Foto de ${e(p.nombre)}`)}
+      <div><h1>${e(p.nombre)}</h1><p>${e(p.profesion)}</p><p class="suave">Registro ${e(p.registro)}</p>${p.sobre ? `<p class="sobre">${e(p.sobre)}</p>` : ""}
+        <p class="precio"><b>${pesos(p.precio)}</b>${p.horario ? `, ${p.duracion} minutos` : " por consulta"}, por videollamada</p>
         <div class="citas"><a class="boton" href="https://wa.me/${p.whatsapp}?text=${mensaje}" target="_blank" rel="noopener noreferrer"><span class="punto"></span><b>Pedir cita por WhatsApp</b></a><p class="cuando">Pregúntale qué horarios tiene.</p></div>
-      </article>`;
+      </div>
+    </article>`;
 }
 
 function buscador(lista) {
@@ -75,18 +90,40 @@ function buscador(lista) {
   return `<div class="buscar" role="search" hidden><input type="search" aria-label="Buscar por nombre o profesión" placeholder="Nombre o profesión"><select aria-label="Profesión"><option value="">Todas las profesiones</option>${profesiones.map((x) => `<option>${e(x)}</option>`).join("")}</select><label><input type="checkbox"> Disponibles ahora</label></div>`;
 }
 
-export function pagina(html, lista, { contacto = "", plan = "" } = {}) {
-  const numero = movil(contacto);
-  const cuerpo = lista.length
-    ? `${lista.length > 1 ? buscador(lista) : ""}${lista.map(tarjeta).join("\n      ")}
-      <p class="aviso" id="nada" role="status" hidden>Nadie coincide con tu búsqueda. Prueba con otra profesión o quita «Disponibles ahora».</p>`
-    : `<div class="aviso"><h2>Todavía no se pueden pedir consultas</h2><p class="suave">Estamos preparando el directorio. Pronto verás aquí a los profesionales y sus horarios.</p></div>`;
-  const partes = {
-    LISTA: cuerpo,
-    PLAN: PRECIO.test(plan.trim()) ? `: ${pesos(plan.trim())} al mes` : "",
-    CONTACTO: numero ? `https://wa.me/${numero}?text=${encodeURIComponent("Hola, soy profesional de la salud y quiero publicar mi perfil en historiasclinicas.net.")}` : "https://academia.historiasclinicas.net/contacto",
+/** Todas las páginas: el tablero en «» y un perfil por profesional, cada uno con su dirección. */
+export function paginas(html, profesionales, { contacto = "", plan = "" } = {}) {
+  const numero = movil(contacto), usadas = new Set(["fotos", "fuentes"]);
+  const lista = profesionales.map((p) => {
+    const base = direccion(p.nombre);
+    let ruta = base;
+    for (let n = 2; usadas.has(ruta); n++) ruta = `${base}-${n}`;
+    usadas.add(ruta);
+    return { ...p, ruta };
+  });
+  const armar = (partes) => {
+    const todo = {
+      PLAN: PRECIO.test(plan.trim()) ? `: ${pesos(plan.trim())} al mes` : "",
+      CONTACTO: numero ? `https://wa.me/${numero}?text=${encodeURIComponent("Hola, soy profesional de la salud y quiero publicar mi perfil en historiasclinicas.net.")}` : "https://academia.historiasclinicas.net/contacto",
+      ...partes,
+    };
+    return html.replace(/\{\{(\w+)\}\}/g, (_, x) => todo[x]);
   };
-  return html.replace(/\{\{(\w+)\}\}/g, (_, x) => partes[x]);
+  const tablero = lista.length
+    ? `${lista.length > 1 ? buscador(lista) : ""}<ul class="anuncios" aria-label="Profesionales">
+      ${lista.map(anuncio).join("\n      ")}
+    </ul>
+    <p class="aviso" id="nada" role="status" hidden>Nadie coincide con tu búsqueda. Prueba con otra profesión o quita «Disponibles ahora».</p>`
+    : `<div class="aviso"><h2>Todavía no se pueden pedir consultas</h2><p class="suave">Estamos preparando el directorio. Pronto verás aquí a los profesionales y sus horarios.</p></div>`;
+  const r = {
+    "": armar({
+      RUTA: "",
+      TITULO: "Consulta de salud por videollamada",
+      DESCRIPCION: "Elige un profesional de la salud y pide tu consulta por videollamada. No es para urgencias; en Colombia, llama al 123.",
+      CUERPO: `<div class="lema"><h1>Consulta de salud por videollamada</h1><p>${lista.length ? "Toca un profesional para ver sus horas y pedir tu cita." : "Muy pronto."}</p></div>\n    ${tablero}`,
+    }),
+  };
+  for (const p of lista) r[p.ruta] = armar({ RUTA: `${p.ruta}/`, TITULO: `${e(p.nombre)}, ${e(p.profesion)}: consulta por videollamada`, DESCRIPCION: `Pide una consulta por videollamada con ${e(p.nombre)}, ${e(p.profesion)}.`, CUERPO: perfil(p) });
+  return r;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -96,7 +133,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (plan.trim() && !PRECIO.test(plan.trim())) avisos.push("TELEMEDICINA_PLAN no sirve: usa solo números.");
   cpSync(SITIO, salida, { recursive: true });
   rmSync(`${salida}/fotos/LEEME.txt`, { force: true });
-  writeFileSync(`${salida}/index.html`, pagina(readFileSync(`${SITIO}/index.html`, "utf8"), profesionales, { contacto, plan }));
+  for (const [ruta, html] of Object.entries(paginas(readFileSync(`${SITIO}/index.html`, "utf8"), profesionales, { contacto, plan }))) {
+    mkdirSync(`${salida}/${ruta}`, { recursive: true });
+    writeFileSync(`${salida}/${ruta}/index.html`, html);
+  }
   console.log(profesionales.length ? `Directorio abierto. Profesionales: ${profesionales.length}.` : "Directorio sin profesionales: no se pueden pedir consultas.");
   for (const a of avisos) console.log(`::warning::Lista de profesionales: ${a}`);
 }
