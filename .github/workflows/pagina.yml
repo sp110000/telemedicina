@@ -1,0 +1,47 @@
+name: Publicar la página
+
+on:
+  push:
+    branches: [main]
+    paths: [pagina/**, .github/workflows/pagina.yml]
+  pull_request:
+    paths: [pagina/**, .github/workflows/pagina.yml]
+  # Después de cambiar la lista de profesionales.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pagina-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  armar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test pagina/armar.test.mjs
+      - run: node pagina/armar.mjs _pagina
+        env:
+          TELEMEDICINA_PROFESIONALES: ${{ vars.TELEMEDICINA_PROFESIONALES }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _pagina
+
+  publicar:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: armar
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - id: publicar
+        uses: actions/deploy-pages@v4
