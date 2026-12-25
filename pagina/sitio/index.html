@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Telemedicina de historiasclinicas.net, en preparación: consulta con un médico por videollamada desde el navegador. No es para urgencias; en Colombia, llama al 123.">
+  <meta name="theme-color" content="#ffffff">
+  <title>Telemedicina: consulta con un médico desde donde estés</title>
+  <link rel="canonical" href="https://telemedicina.historiasclinicas.net/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="historiasclinicas.net">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:url" content="https://telemedicina.historiasclinicas.net/">
+  <meta property="og:title" content="Telemedicina: consulta con un médico desde donde estés">
+  <meta property="og:description" content="Servicio en preparación: consulta con un médico por videollamada, desde el navegador. No es para urgencias; en Colombia, llama al 123.">
+  <meta property="og:image" content="https://telemedicina.historiasclinicas.net/compartir.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="historiasclinicas.net: historias clínicas digitales, también sin internet">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.ico">
+  <link rel="preload" href="fuentes/InstrumentSans_600SemiBold.ttf" as="font" type="font/ttf" crossorigin>
+  <style>
+    @font-face { font-family: Instrument; font-weight: 400; font-display: swap; src: url(fuentes/InstrumentSans_400Regular.ttf); }
+    @font-face { font-family: Instrument; font-weight: 600; font-display: swap; src: url(fuentes/InstrumentSans_600SemiBold.ttf); }
+
+    /* Mismo sistema que historiasclinicas.net/conoce.html: tinta, papel y el pulso naranja. */
+    :root { --fondo: #ffffff; --tinta: #051a36; --suave: #52627a; --linea: #d5dde8; --papel: #f1f5fa; --pulso: #ff6a13; --noche: #020d1f; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--fondo); color: var(--tinta); font: 400 19px/1.55 Instrument, system-ui, sans-serif; overflow-x: clip; }
+    h1, h2, h3, p, ul, ol { margin: 0; }
+    h1, h2, h3 { font-weight: 600; text-wrap: balance; }
+    a { color: inherit; text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
+    :focus-visible { outline: 3px solid var(--pulso); outline-offset: 4px; border-radius: 4px; }
+    .ancho { width: min(1240px, 100% - 44px); margin-inline: auto; }
+    .suave { color: var(--suave); }
+
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 20px; }
+    .marca { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; text-decoration: none; }
+    .marca img { border-radius: 9px; }
+    header > a:last-child { font-size: 17px; font-weight: 600; padding-block: 10px; }
+    @media (max-width: 430px) { .marca { font-size: 16px; } header > a:last-child { font-size: 16px; } }
+
+    .urgencias { background: #b42318; color: #fff; font-size: 18px; line-height: 1.4; }
+    .urgencias p { padding-block: 13px; }
+    .urgencias a { font-weight: 600; white-space: nowrap; }
+    .urgencias :focus-visible { outline-color: #fff; }
+
+    .portada { display: grid; gap: clamp(28px, 4vw, 48px); padding-block: clamp(28px, 5vw, 64px) 0; }
+    h1 { font-size: clamp(40px, 6.6vw, 92px); line-height: 1.02; letter-spacing: -.045em; max-width: 10.5em; }
+    .entrada { font-size: clamp(20px, 2vw, 24px); line-height: 1.45; max-width: 31em; }
+    .estado { background: var(--papel); border-radius: 28px 28px 28px 6px; padding: 22px 26px; }
+    .estado strong { display: block; font-size: 21px; font-weight: 600; }
+
+    .pedir { display: inline-block; justify-self: start; margin-block: 10px 4px; padding: 14px 24px; border-radius: 999px; background: var(--tinta); color: #fff; font-weight: 600; text-decoration: none; }
+    .nota { align-self: center; color: var(--suave); }
+    .profesionales { list-style: none; padding: 0; border-bottom: 1px solid var(--linea); }
+    .profesionales li { display: grid; gap: 4px 32px; padding-block: 22px; border-top: 1px solid var(--linea); overflow-wrap: anywhere; }
+    .profesionales h2 { font-size: 26px; line-height: 1.2; letter-spacing: -.02em; }
+    .precio { font-size: 21px; font-weight: 600; }
+    @media (min-width: 760px) { .profesionales li { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; } }
+
+    /* El pulso une a las dos personas: es la videollamada. */
+    .escena { display: block; width: 100vw; height: clamp(190px, 27vw, 380px); margin: clamp(20px, 4vw, 48px) 0 0 calc(50% - 50vw); background: var(--noche); }
+
+    .tramo { padding-block: clamp(64px, 9vw, 128px); }
+    .grande { font-size: clamp(36px, 5.4vw, 72px); line-height: 1.02; letter-spacing: -.045em; }
+    .pasos { list-style: none; counter-reset: paso; padding: 0; margin-top: 44px; border-bottom: 1px solid var(--linea); }
+    .pasos li { counter-increment: paso; display: grid; grid-template-columns: 2.2em minmax(0, 1fr); padding-block: 24px; border-top: 1px solid var(--linea); }
+    .pasos li::before { content: counter(paso); color: #c2410c; font-weight: 600; font-size: 26px; line-height: 1.2; }
+    .pasos h3 { font-size: 26px; line-height: 1.2; letter-spacing: -.02em; }
+
+    .dudas { display: grid; gap: 44px; padding-bottom: clamp(64px, 9vw, 128px); }
+    .dudas h2 { font-size: 26px; line-height: 1.2; letter-spacing: -.02em; margin-bottom: 10px; }
+
+    .fin { background: var(--noche); color: #f4f8ff; padding-block: clamp(56px, 8vw, 104px); }
+    .enlaces { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 36px; }
+    .enlaces a { padding-block: 10px; }
+
+    @media (min-width: 760px) {
+      .abajo { display: grid; grid-template-columns: 1.15fr 1fr; gap: 56px; align-items: start; }
+      .pasos li { grid-template-columns: 2.2em minmax(0, 1fr) minmax(0, 1.25fr); column-gap: 24px; }
+      .dudas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 759px) { .abajo { display: grid; gap: 28px; } .pasos p { grid-column: 2; margin-top: 6px; } }
+  </style>
+</head>
+<body>
+  <div class="urgencias"><p class="ancho">No es para urgencias. Si tu vida o la de alguien está en riesgo, en Colombia <a href="tel:123">llama al 123</a>.</p></div>
+  <header class="ancho">
+    <a class="marca" href="https://www.historiasclinicas.net/"><img src="logo-hc-96.png" width="38" height="38" alt="">historiasclinicas.net</a>
+    <a href="https://www.historiasclinicas.net/conoce.html">Qué es</a>
+  </header>
+  <main>
+    <section class="portada ancho">
+      <h1><!--preparacion-->Consulta con un médico desde donde estés<!--/preparacion--><!--abierta Consulta por videollamada desde donde estés /abierta--></h1>
+      <div class="abajo">
+        <p class="entrada"><!--preparacion-->Una videollamada con un médico, desde el celular o el computador.<!--/preparacion--><!--abierta Elige quién te atiende, desde el celular o el computador. Cada profesional maneja su propia agenda. /abierta--></p>
+        <!--preparacion--><div class="estado">
+          <strong>Servicio en preparación</strong>
+          <p>Todavía no se pueden pedir consultas. Esta página explica cómo funcionará.</p>
+        </div><!--/preparacion--><!--abierta <p class="nota">Por WhatsApp solo se acuerdan la hora y el pago. No envíes síntomas, exámenes ni tu documento: eso se habla en la consulta.</p> /abierta-->
+      </div>
+      <!--abierta <ul class="profesionales" aria-label="Profesionales disponibles">
+        {{PROFESIONALES}}
+      </ul> /abierta-->
+      <svg class="escena" viewBox="54 0 1600 380" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Un paciente en su celular y un médico en su computador, unidos por la videollamada">
+        <!-- El paciente, en su celular -->
+        <rect x="452" y="52" width="164" height="290" rx="26" fill="#f4f8ff"/>
+        <rect x="462" y="62" width="144" height="270" rx="18" fill="#1d3f6e"/>
+        <clipPath id="c"><rect x="462" y="62" width="144" height="270" rx="18"/></clipPath>
+        <g clip-path="url(#c)"><path d="M450 340v-26c0-46 36-74 84-74s84 28 84 74v26z" fill="#ff6a13"/><path d="M516 214h36v36a18 18 0 0 1-36 0z" fill="#c98a63"/><circle cx="534" cy="186" r="40" fill="#e3a47c"/><path d="M492 190c-6-48 18-66 44-66s48 20 40 64c-6-22-20-32-34-36-16 12-36 14-50 38z" fill="#2a1a12"/></g>
+        <!-- El médico, en su computador -->
+        <rect x="826" y="60" width="384" height="250" rx="20" fill="#f4f8ff"/>
+        <rect x="838" y="72" width="360" height="226" rx="11" fill="#d5dde8"/>
+        <path d="M780 318h476l-20 24a14 14 0 0 1-11 5H811a14 14 0 0 1-11-5z" fill="#b9c6d8"/>
+        <clipPath id="m"><rect x="838" y="72" width="360" height="226" rx="11"/></clipPath>
+        <g clip-path="url(#m)"><path d="M898 310v-14c0-44 46-68 120-68s120 24 120 68v14z" fill="#fff"/><path d="M992 224l26 42 26-42z" fill="#3f7fc4"/><path d="M998 196h40v32a20 20 0 0 1-40 0z" fill="#a96f4c"/><circle cx="1018" cy="164" r="44" fill="#c48a64"/><path d="M972 160c0-40 22-54 48-54s46 16 44 54c-8-16-16-24-26-26-20 8-50 4-66 26z" fill="#141c28"/><path d="M976 232c-6 34 0 48 14 52m70-52c4 22 2 34-4 42" fill="none" stroke="#051a36" stroke-width="5" stroke-linecap="round"/><circle cx="1055" cy="280" r="7" fill="none" stroke="#051a36" stroke-width="5"/></g>
+        <!-- El pulso -->
+        <path d="M-600 200H442M626 200h38q12-14 24 0h14l8 9 13-76 15 110 11-43h18q16-26 34 0h15M1220 200H2200" fill="none" stroke="#ff6a13" stroke-width="4" stroke-linejoin="round"/>
+      </svg>
+    </section>
+
+    <section class="tramo ancho">
+      <h2 class="grande"><!--preparacion-->Cómo funcionará<!--/preparacion--><!--abierta Cómo funciona /abierta--></h2>
+      <!--preparacion--><ol class="pasos">
+        <li><h3>Elige un horario</h3><p class="suave">Verás los horarios que el médico tenga libres, en hora de Colombia.</p></li>
+        <li><h3>Cuenta qué necesitas</h3><p class="suave">Tus datos, un motivo breve y tu consentimiento para la atención a distancia. No tendrás que crear una contraseña.</p></li>
+        <li><h3>Paga por transferencia</h3><p class="suave">El precio se mostrará antes de reservar. La cita se confirma cuando se verifica el pago.</p></li>
+        <li><h3>Entra a la videollamada</h3><p class="suave">Pruebas la cámara y el micrófono, esperas en la sala y el médico te admite.</p></li>
+        <li><h3>Recibe tus documentos</h3><p class="suave">Descargas en PDF lo que el médico te entregue y, si hace falta, reservas un control.</p></li>
+      </ol><!--/preparacion--><!--abierta <ol class="pasos">
+        <li><h3>Pide tu cita</h3><p class="suave">Elige un profesional y escríbele por WhatsApp el día y la hora que prefieres. Te dirá qué horarios tiene, en hora de Colombia.</p></li>
+        <li><h3>Paga por transferencia</h3><p class="suave">El profesional te envía los datos de la cuenta. La cita se confirma cuando verifica el pago en el banco.</p></li>
+        <li><h3>Recibe tu enlace</h3><p class="suave">Te llega un enlace de Google Meet solo para tu cita. No lo compartas.</p></li>
+        <li><h3>Entra a la videollamada</h3><p class="suave">Ten a la mano tu documento. El profesional confirma quién eres y te pide el consentimiento antes de empezar.</p></li>
+        <li><h3>Recibe tus documentos</h3><p class="suave">El profesional te entrega en PDF los documentos de tu consulta.</p></li>
+      </ol> /abierta-->
+    </section>
+
+    <section class="ancho dudas">
+      <div>
+        <h2>¿Sirve para todo?</h2>
+        <p class="suave">No. Hay síntomas que necesitan un examen en persona. Si es tu caso, <!--preparacion-->el médico<!--/preparacion--><!--abierta el profesional /abierta--> te lo dirá.</p>
+      </div>
+      <div>
+        <h2>¿Qué necesitaré?</h2>
+        <p class="suave">Un celular o computador con cámara y micrófono, buena conexión, un lugar tranquilo y tu documento de identidad.<!--abierta  En el celular, instala antes la aplicación Google Meet. /abierta--></p>
+      </div><!--abierta 
+      <div>
+        <h2>¿Quién ve la videollamada?</h2>
+        <p class="suave">En la llamada están solo tú y el profesional, que no la graba. La llamada pasa por Google Meet, un servicio de Google que maneja los datos de conexión según sus políticas.</p>
+      </div>
+      <div>
+        <h2>¿Y si falla la llamada?</h2>
+        <p class="suave">Si falla la conexión, el profesional te llama al celular y acuerdan cómo seguir. Si no se pudo hacer la consulta, eliges otra hora o te devuelve el dinero.</p>
+      </div> /abierta-->
+      <div>
+        <h2>¿Y para una urgencia?</h2>
+        <p class="suave">No uses este servicio. En Colombia, <a href="tel:123">llama al 123</a> o ve a urgencias.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="fin">
+    <div class="ancho">
+      <h2 class="grande">¿Tienes una pregunta sobre el servicio?</h2>
+      <nav class="enlaces" aria-label="Información">
+        <a href="https://academia.historiasclinicas.net/contacto">Escríbenos</a>
+        <a href="https://academia.historiasclinicas.net/politicas">Términos y políticas</a>
+        <a href="https://www.historiasclinicas.net/">Abrir historiasclinicas.net</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
