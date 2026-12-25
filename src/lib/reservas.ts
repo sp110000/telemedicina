@@ -11,7 +11,7 @@ import { deBogota, diaIso, edad } from "./fechas";
 import { cerrarSala } from "./sala";
 
 export class ErrorReserva extends Error {}
-export const TIPOS_DOC = { CC: "Cédula de ciudadanía", CE: "Cédula de extranjería", TI: "Tarjeta de identidad", RC: "Registro civil", PA: "Pasaporte", PT: "Permiso por protección temporal" } as const;
+export const TIPOS_DOC = { CC: "Cédula de ciudadanía", CE: "Cédula de extranjería", TI: "Tarjeta de identidad", RC: "Registro civil", PA: "Pasaporte", PPT: "Permiso por protección temporal" } as const;
 const tipoDoc = z.enum(Object.keys(TIPOS_DOC) as [keyof typeof TIPOS_DOC]);
 const doc = z.string().trim().transform((v) => v.replace(/[.\s-]/g, "").toUpperCase()).pipe(z.string().regex(/^[0-9A-Z]{4,16}$/, "Escribe el número de documento sin puntos."));
 const nombre = z.string().trim().min(2, "Escribe el nombre completo.").max(80);

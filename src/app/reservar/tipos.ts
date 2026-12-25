@@ -1,1 +1,1 @@
-export const TIPOS: [string, string][] = [["CC", "Cédula de ciudadanía"], ["CE", "Cédula de extranjería"], ["TI", "Tarjeta de identidad"], ["RC", "Registro civil"], ["PA", "Pasaporte"], ["PT", "Permiso por protección temporal"]];
+export const TIPOS: [string, string][] = [["CC", "Cédula de ciudadanía"], ["CE", "Cédula de extranjería"], ["TI", "Tarjeta de identidad"], ["RC", "Registro civil"], ["PA", "Pasaporte"], ["PPT", "Permiso por protección temporal"]];
