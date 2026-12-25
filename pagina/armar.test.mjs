@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { leerHorario, leerProfesionales, paginas } from "./armar.mjs";
-import { atiende, hora, proximos } from "./sitio/agenda.js";
+import { atiende, hora, primeras, proximos } from "./sitio/agenda.js";
 
 const html = readFileSync(new URL("./sitio/index.html", import.meta.url), "utf8");
 const leer = (l) => leerProfesionales(l, "2026-12-25");
@@ -67,6 +67,11 @@ test("datos opcionales: los malos se dejan por fuera con aviso; el plan vence al
   assert.doesNotMatch(Object.values(paginas(html, malos.profesionales)).join(""), /data-horario/);
 });
 
+test("la foto con el nombre de la persona sale sola", () => {
+  assert.match(armar("Santiago Polo | Médico general | 001 | 573000000001 | 50000"), /src="\/fotos\/santiago-polo\.jpg"/);
+  assert.doesNotMatch(armar(ANA), /<img class="foto"/);
+});
+
 test("horarios", () => {
   const h = leerHorario("lun-vie 8-12 14-18:30; sáb 9-11");
   assert.deepEqual(h[1], [[480, 720], [840, 1110]]);
@@ -86,6 +91,9 @@ test("disponible y próximas horas, siempre en hora de Colombia", () => {
   assert.deepEqual(d[0], { nombre: "hoy", fecha: "25 dic", horas: [540, 570] });
   assert.deepEqual(d[1].horas, []);
   assert.deepEqual([d[3].nombre, d[3].fecha, d[3].horas], ["lunes", "28 dic", [480, 510]]);
+  const todoElDia = proximos(leerHorario("lun-dom 0-24"), 30, viernes("22:15"));
+  assert.deepEqual([primeras(todoElDia[0]), primeras(todoElDia[1])], [[1410], [420, 450, 480, 510]]);
+  assert.deepEqual(primeras(proximos(leerHorario("sab 1-3"), 60, viernes("08:00"))[1]), [60, 120]);
   assert.deepEqual([hora(0), hora(720), hora(810)], ["12:00 a. m.", "12:00 p. m.", "1:30 p. m."]);
 });
 

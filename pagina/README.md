@@ -34,7 +34,7 @@ Los cinco primeros datos son obligatorios y van en ese orden: nombre, profesión
 | `horario` | `lun-vie 8-12 14-18; sab 8-12`, en hora de Colombia de 0 a 24. **Sin él no salen la agenda ni «Disponible ahora»** |
 | `duracion` | Minutos por consulta, de 10 a 120. Si falta, 30 |
 | `sobre` | Una frase, hasta 200 letras |
-| `foto` | `ana.jpg`: súbela a `pagina/sitio/fotos/`, de frente, cuadrada, de unos 1000 píxeles, y con su permiso. **Es lo primero que ve el paciente**; sin ella salen las iniciales |
+| `foto` | Súbela a `pagina/sitio/fotos/` con el nombre de la persona (`ana-ficticia.jpg`) y sale sola; con otro nombre, escribe `foto: archivo.jpg`. Que sea de frente, cuadrada, de unos 1000 píxeles, y con su permiso. **Es lo primero que ve el paciente**; sin ella salen las iniciales |
 | `hasta` | Último día pagado, `2027-01-31`. Después el perfil sale solo |
 
 - **«Disponible ahora»** aparece mientras la persona está en su horario. No sabe si está ocupada: por eso ella confirma por WhatsApp. Si no va a atender, quítale el `horario`.

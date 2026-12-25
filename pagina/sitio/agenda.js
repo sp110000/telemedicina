@@ -20,6 +20,9 @@ export function proximos(horario, duracion, ms) {
   });
 }
 
+/** Las cuatro horas que se ven sin desplegar: si atiende de madrugada, primero las de la mañana. */
+export const primeras = (d) => { const claras = d.nombre === "hoy" ? d.horas : d.horas.filter((m) => m >= 420); return (claras.length ? claras : d.horas).slice(0, 4); };
+
 const enlace = (numero, texto) => `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
 const nodo = (tipo, texto, clase) => { const n = document.createElement(tipo); if (texto) n.textContent = texto; if (clase) n.className = clase; return n; };
 
@@ -43,14 +46,15 @@ function encender(tarjeta) {
     texto.textContent = ahora ? "Disponible ahora" : normal.texto;
     boton.href = ahora ? enlace(numero, `Hola, vi en historiasclinicas.net que ${nombre} está en su horario de atención. ¿Me puede atender ahora por videollamada?`) : normal.href;
     pie.textContent = ahora ? "Está en su horario. Escríbele y te confirma si puede atenderte ya." : primero ? `Atiende ${primero.nombre === "hoy" || primero.nombre === "mañana" ? primero.nombre : `el ${primero.nombre} ${primero.fecha}`} desde las ${hora(primero.horas[0])}, hora de Colombia` : "Pregúntale su próximo horario.";
-    const vista = lista.slice(desde, desde + 3), alto = Math.max(1, ...vista.map((d) => d.horas.length)), filas = todo ? alto : Math.min(4, alto);
+    const vista = lista.slice(desde, desde + 3), alto = Math.max(1, ...vista.map((d) => d.horas.length)), filas = todo ? alto : Math.min(4, alto), visibles = (d) => (todo ? d.horas : primeras(d));
     dias.replaceChildren(...vista.map((d) => {
       const c = nodo("div", "", "dia"), h = nodo("h2", d.nombre[0].toUpperCase() + d.nombre.slice(1));
       h.append(nodo("span", d.fecha)); c.append(h);
+      const horas = visibles(d);
       for (let i = 0; i < filas; i++) {
-        if (d.horas[i] === undefined) { const v = nodo("i", "–"); v.setAttribute("aria-hidden", "true"); c.append(v); continue; }
-        const a = nodo("a", hora(d.horas[i]).replace("a. m.", "am").replace("p. m.", "pm"));
-        a.href = enlace(numero, `Hola, quiero pedir una consulta por videollamada con ${nombre} ${d.nombre === "hoy" || d.nombre === "mañana" ? d.nombre : `el ${d.nombre}`} ${d.fecha} a las ${hora(d.horas[i])}, hora de Colombia. ¿Está disponible?`);
+        if (horas[i] === undefined) { const v = nodo("i", "–"); v.setAttribute("aria-hidden", "true"); c.append(v); continue; }
+        const a = nodo("a", hora(horas[i]).replace("a. m.", "am").replace("p. m.", "pm"));
+        a.href = enlace(numero, `Hola, quiero pedir una consulta por videollamada con ${nombre} ${d.nombre === "hoy" || d.nombre === "mañana" ? d.nombre : `el ${d.nombre}`} ${d.fecha} a las ${hora(horas[i])}, hora de Colombia. ¿Está disponible?`);
         a.target = "_blank"; a.rel = "noopener noreferrer"; a.setAttribute("aria-label", `${a.textContent}, ${d.nombre} ${d.fecha}: pedir cita con ${nombre}`);
         c.append(a);
       }

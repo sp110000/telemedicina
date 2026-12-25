@@ -56,6 +56,8 @@ export function leerProfesionales(lista, hoy = hoyColombia()) {
       if (!Object.hasOwn(OPCIONES, c) || !OPCIONES[c](p, valor)) avisos.push(`línea ${i + 1}: no se entendió ${Object.hasOwn(OPCIONES, c) ? `«${c}»` : "un dato opcional"} y se dejó por fuera.`);
     }
     if (p.hasta && p.hasta < hoy) return avisos.push(`la línea ${i + 1} no se publicó: su plan venció.`);
+    // Sin «foto», sirve la que se llame como la persona: ana-ficticia.jpg
+    p.foto ??= ["jpg", "png", "webp"].map((x) => `${direccion(nombre)}.${x}`).find((x) => existsSync(`${SITIO}/fotos/${x}`));
     profesionales.push(p);
   });
   return { profesionales, avisos };
