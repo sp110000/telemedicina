@@ -31,7 +31,7 @@ test("varios: cada uno con su número, su precio y en orden", () => {
 
 test("abierta: dice que es pagado, sin inventar opiniones ni recomendar", () => {
   const p = armar(ANA);
-  assert.match(p, /pagan por aparecer aquí\. No es una recomendación/);
+  assert.match(p, /pagan por aparecer aquí; no es una recomendación/);
   assert.match(p, /te devuelve el dinero/);
   assert.match(p, /href="tel:123"/);
   assert.match(p, /Google Meet/);
@@ -80,10 +80,10 @@ test("disponible y próximas horas, siempre en hora de Colombia", () => {
 });
 
 test("oferta a profesionales: precio y WhatsApp solo si están configurados", () => {
-  assert.match(armar(ANA), /<a class="boton" href="https:\/\/academia\.historiasclinicas\.net\/contacto">Publicar/);
+  assert.match(armar(ANA), /href="https:\/\/academia\.historiasclinicas\.net\/contacto">Publicar mi perfil</);
   assert.doesNotMatch(armar(ANA), /al mes/);
   const p = armar(ANA, { contacto: "573000000009", plan: "30000" });
-  assert.match(p, /Cuesta \$30\.000 COP al mes/);
+  assert.match(p, /Publicar mi perfil: \$30\.000 COP al mes/);
   assert.match(p, /href="https:\/\/wa\.me\/573000000009\?text=/);
 });
 

@@ -65,8 +65,7 @@ function tarjeta(p) {
   const mensaje = encodeURIComponent(`Hola, quiero pedir una consulta por videollamada con ${p.nombre}. Prefiero este día y hora: `);
   const letras = p.nombre.split(/\s+/).filter((x) => !/\.$/.test(x)).slice(0, 2).map((x) => [...x][0].toUpperCase()).join("");
   return `<article class="persona" data-numero="${p.whatsapp}" data-nombre="${e(p.nombre)}" data-profesion="${e(p.profesion)}" data-duracion="${p.duracion}"${p.horario ? ` data-horario="${JSON.stringify(p.horario)}"` : ""}>
-        <div class="datos">${p.foto ? `<img class="foto" src="fotos/${p.foto}" width="104" height="104" alt="">` : `<span class="foto" aria-hidden="true">${e(letras)}</span>`}<div><h2>${e(p.nombre)}</h2><p>${e(p.profesion)}</p><p class="suave">Registro ${e(p.registro)}</p></div>${p.sobre ? `<p class="sobre">${e(p.sobre)}</p>` : ""}
-          <dl class="hechos"><div><dt>Videollamada</dt><dd>${pesos(p.precio)}</dd></div>${p.horario ? `<div><dt>Duración</dt><dd>${p.duracion} minutos</dd></div>` : ""}</dl></div>
+        <div class="datos">${p.foto ? `<img class="foto" src="fotos/${p.foto}" width="104" height="104" alt="">` : `<span class="foto" aria-hidden="true">${e(letras)}</span>`}<div><h2>${e(p.nombre)}</h2><p>${e(p.profesion)}</p><p class="suave">Registro ${e(p.registro)}</p></div>${p.sobre ? `<p class="sobre">${e(p.sobre)}</p>` : ""}<p class="precio"><b>${pesos(p.precio)}</b>${p.horario ? `, ${p.duracion} minutos` : " por consulta"}</p></div>
         <div class="citas"><a class="boton" href="https://wa.me/${p.whatsapp}?text=${mensaje}" target="_blank" rel="noopener noreferrer"><span class="punto"></span><b>Pedir cita por WhatsApp</b></a><p class="cuando">Pregúntale qué horarios tiene.</p></div>
       </article>`;
 }
@@ -80,12 +79,11 @@ export function pagina(html, lista, { contacto = "", plan = "" } = {}) {
   const numero = movil(contacto);
   const cuerpo = lista.length
     ? `${lista.length > 1 ? buscador(lista) : ""}${lista.map(tarjeta).join("\n      ")}
-      <p class="aviso" id="nada" role="status" hidden>Nadie coincide con tu búsqueda. Prueba con otra profesión o quita «Disponibles ahora».</p>
-      <p class="pie">Los profesionales pagan por aparecer aquí. No es una recomendación. Horas de Colombia, sujetas a confirmación.</p>`
+      <p class="aviso" id="nada" role="status" hidden>Nadie coincide con tu búsqueda. Prueba con otra profesión o quita «Disponibles ahora».</p>`
     : `<div class="aviso"><h2>Todavía no se pueden pedir consultas</h2><p class="suave">Estamos preparando el directorio. Pronto verás aquí a los profesionales y sus horarios.</p></div>`;
   const partes = {
     LISTA: cuerpo,
-    PLAN: PRECIO.test(plan.trim()) ? ` Cuesta ${pesos(plan.trim())} al mes.` : "",
+    PLAN: PRECIO.test(plan.trim()) ? `: ${pesos(plan.trim())} al mes` : "",
     CONTACTO: numero ? `https://wa.me/${numero}?text=${encodeURIComponent("Hola, soy profesional de la salud y quiero publicar mi perfil en historiasclinicas.net.")}` : "https://academia.historiasclinicas.net/contacto",
   };
   return html.replace(/\{\{(\w+)\}\}/g, (_, x) => partes[x]);

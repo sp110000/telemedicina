@@ -42,7 +42,7 @@ function encender(tarjeta) {
     tarjeta.classList.toggle("ahora", ahora);
     texto.textContent = ahora ? "Disponible ahora" : normal.texto;
     boton.href = ahora ? enlace(numero, `Hola, vi en historiasclinicas.net que ${nombre} está en su horario de atención. ¿Me puede atender ahora por videollamada?`) : normal.href;
-    pie.textContent = ahora ? "Está en su horario. Escríbele y te confirma si puede atenderte ya." : primero ? `Atiende ${primero.nombre === "hoy" || primero.nombre === "mañana" ? primero.nombre : `el ${primero.nombre} ${primero.fecha}`} desde las ${hora(primero.horas[0])}` : "Pregúntale su próximo horario.";
+    pie.textContent = ahora ? "Está en su horario. Escríbele y te confirma si puede atenderte ya." : primero ? `Atiende ${primero.nombre === "hoy" || primero.nombre === "mañana" ? primero.nombre : `el ${primero.nombre} ${primero.fecha}`} desde las ${hora(primero.horas[0])}, hora de Colombia` : "Pregúntale su próximo horario.";
     const vista = lista.slice(desde, desde + 3), alto = Math.max(1, ...vista.map((d) => d.horas.length)), filas = todo ? alto : Math.min(4, alto);
     dias.replaceChildren(...vista.map((d) => {
       const c = nodo("div", "", "dia"), h = nodo("h3", d.nombre[0].toUpperCase() + d.nombre.slice(1));
