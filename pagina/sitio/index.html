@@ -87,6 +87,14 @@
     .punto { display: none; width: 11px; height: 11px; border-radius: 50%; background: var(--tinta); }
     .ahora .punto { display: block; animation: late 2s ease-out infinite; }
     @keyframes late { from { box-shadow: 0 0 0 0 #051a3699; } to { box-shadow: 0 0 0 11px #051a3600; } }
+    .claro { background: var(--papel); color: var(--tinta); }
+    .claro:hover { background: var(--linea); }
+    .pasos { counter-reset: p; list-style: none; padding: 0; margin: 28px 0; }
+    .pasos li { counter-increment: p; position: relative; padding: 22px 0 22px 56px; border-top: 1px solid var(--linea); }
+    .pasos li::before { content: counter(p); position: absolute; left: 0; top: 20px; font-size: 32px; line-height: 1; font-weight: 600; }
+    .pasos h2 { font-size: 22px; }
+    .pasos p { margin-top: 4px; max-width: 36em; }
+    .pasos .boton { margin-top: 14px; max-width: 320px; }
     .cuando { font-size: 16px; text-align: center; color: var(--suave); }
     .agenda { display: grid; grid-template-columns: 30px minmax(0, 1fr) 30px; }
     .agenda > button { padding: 0; height: 46px; border: 0; border-radius: 10px; background: none; font-size: 28px; line-height: 1; cursor: pointer; }
@@ -122,7 +130,7 @@
 <body>
   <header class="ancho">
     <a class="marca" href="https://www.historiasclinicas.net/"><img src="/logo-hc-96.png" width="44" height="44" alt="">historiasclinicas.net</a>
-    <a href="{{CONTACTO}}">Soy profesional</a>
+    <a href="/publicar/">Soy profesional</a>
   </header>
   <main class="ancho">
     {{CUERPO}}
@@ -141,7 +149,7 @@
     </div>
   </main>
   <footer class="ancho">
-    <a href="{{CONTACTO}}">Publicar mi perfil{{PLAN}}</a>
+    <a href="/publicar/">Publicar mi anuncio</a>
     <a href="https://academia.historiasclinicas.net/contacto">Escríbenos</a>
     <a href="https://academia.historiasclinicas.net/politicas">Términos y políticas</a>
   </footer>

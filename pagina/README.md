@@ -19,8 +19,8 @@ En **este repositorio** → Settings → Secrets and variables → Actions → *
 | Variable | Para qué |
 |---|---|
 | `TELEMEDICINA_PROFESIONALES` | La lista: una línea por persona |
-| `TELEMEDICINA_CONTACTO` | Opcional. WhatsApp al que te escriben los profesionales que quieren publicarse. Sin él, el botón lleva al contacto de la academia |
-| `TELEMEDICINA_PLAN` | Opcional. Lo que cobras al mes, solo números. Sin él, no se muestra precio |
+| `TELEMEDICINA_CONTACTO` | Opcional. WhatsApp al que te escriben los profesionales. Sin él, el mismo que publica la academia |
+| `TELEMEDICINA_PLAN` | Opcional. Precio del token que muestra `/publicar/`. Sin él, `149999`. **Cámbialo cuando cambies el precio en la academia** |
 
 ```
 Ana Ficticia | Médica general | 000001 | 573000000001 | 50000 | horario: lun-vie 8-12 14-18; sab 8-12 | hasta: 2027-01-31
@@ -54,7 +54,15 @@ Vuelve a ejecutar «Publicar la página» después de cada cambio. Para retirar 
 
 6. Es un directorio pagado, y la página lo dice. Cobra una tarifa fija por publicar, no por paciente, y pregúntale a tu abogado por las reglas de publicidad y ética médica.
 
-La página no cobra a los profesionales: tú recibes su pago por fuera y pones la fecha `hasta`. Tampoco reparte dinero ni ve las citas.
+## Cómo se vende el anuncio
+El anuncio viene con la compra del token de historiasclinicas.net, que se paga con el Wompi de la academia. La página `/publicar/` lo explica. No se publica solo:
+
+1. El profesional compra y te envía sus datos por WhatsApp.
+2. **Busca el pago aprobado en tu panel de Wompi** con el correo que te dio. Un pantallazo no prueba nada.
+3. Comprueba su registro, sube su foto y agrega su línea.
+4. Ejecuta «Publicar la página».
+
+Si le pones límite al anuncio, usa `hasta` y díselo antes de que compre. La página no ve las citas ni reparte dinero.
 
 ## Cada cita
 1. **Acuerda la hora** por WhatsApp y envía los datos de la cuenta.
