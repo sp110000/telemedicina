@@ -56,7 +56,10 @@
     /* Tablero: cada profesional es una foto que se toca. */
     .anuncios { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 156px), 1fr)); gap: 22px 12px; }
     .anuncio { position: relative; overflow-wrap: anywhere; }
-    .anuncio:only-child { grid-column: 1 / -1; max-width: 420px; }
+    /* Uno solo: foto pequeña y los datos al lado. */
+    .anuncio:only-child { grid-column: 1 / -1; }
+    .anuncio:only-child > a { display: grid; grid-template-columns: 164px minmax(0, 1fr); gap: 18px; align-items: center; max-width: 520px; }
+    .anuncio:only-child h2 { margin-top: 0; }
     .marco { display: block; position: relative; }
     .anuncio > a { display: block; text-decoration: none; }
     .anuncio > a::after { content: ""; position: absolute; inset: 0; }
@@ -65,7 +68,7 @@
     .anuncio b { font-weight: 600; }
     .foto { display: grid; place-items: center; width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 14px; object-fit: cover; background: var(--papel); font-size: clamp(54px, 9vw, 92px); font-weight: 600; letter-spacing: -.03em; }
     .anuncio:only-child .foto { aspect-ratio: 1; }
-    .estado { display: none; position: absolute; bottom: 10px; left: 10px; align-items: center; gap: 8px; padding: 6px 12px; white-space: nowrap; border-radius: 999px; background: var(--pulso); font-size: clamp(13px, 3.6vw, 15px); font-weight: 600; }
+    .estado { display: none; position: absolute; bottom: 8px; left: 8px; align-items: center; gap: 7px; padding: 5px 10px; white-space: nowrap; border-radius: 999px; background: var(--pulso); font-size: 13px; font-weight: 600; }
     .ahora .estado { display: flex; }
 
     /* Perfil: lo que se abre al tocar la foto. */
@@ -119,7 +122,7 @@
     @media (min-width: 760px) {
       header { padding-block: 22px; }
       .lema { padding-block: 24px 32px; }
-      .anuncios { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 34px 20px; }
+      .anuncios { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 32px 20px; }
       .persona { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 48px; align-items: start; }
       .agenda { grid-template-columns: 44px minmax(0, 1fr) 44px; }
     }

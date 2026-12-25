@@ -74,7 +74,7 @@ const foto = (p, alt) => {
 const agenda = (p) => (p.horario ? ` data-horario="${JSON.stringify(p.horario)}"` : "");
 
 function anuncio(p) {
-  return `<li class="anuncio" data-profesion="${e(p.profesion)}"${agenda(p)}><a href="/${p.ruta}/"><span class="marco">${foto(p, "")}<span class="estado"><span class="punto"></span>Disponible ahora</span></span><h2>${e(p.nombre)}</h2></a><p class="suave">${e(p.profesion)}</p><p><b>${pesos(p.precio)}</b></p></li>`;
+  return `<li class="anuncio" data-profesion="${e(p.profesion)}"${agenda(p)}><a href="/${p.ruta}/"><span class="marco">${foto(p, "")}<span class="estado"><span class="punto"></span>Disponible ahora</span></span><div><h2>${e(p.nombre)}</h2><p class="suave">${e(p.profesion)}</p><p><b>${pesos(p.precio)}</b></p></div></a></li>`;
 }
 
 function perfil(p) {
