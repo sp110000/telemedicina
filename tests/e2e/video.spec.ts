@@ -41,3 +41,13 @@ test("el médico reprograma sin otro cobro y la sala se cierra", async ({ browse
   await expect(p.getByText("La cita cambió de horario.")).toBeVisible(); await p.waitForURL(`**/mi/citas/${id}`); await expect(p.getByText("Confirmada")).toBeVisible();
   for (const x of [ca, cm, ctx]) await x.close();
 });
+// Solo contra Docker Compose: APP_CONTENEDOR=<contenedor de la aplicación>.
+test("la llamada sobrevive a un reinicio del servidor", async ({ browser }) => {
+  test.skip(!process.env.APP_CONTENEDOR, "requiere APP_CONTENEDOR");
+  const ca = await browser.newContext({ storageState: estado("admin") }), cm = await browser.newContext({ storageState: estado("medico") }); await espiar(cm);
+  const { id, ctx, p } = await citaLista(browser, await ca.newPage()); await espiar(ctx); const m = await cm.newPage(); await prepararse(p, id);
+  await m.goto(`/medico/citas/${id}`); await m.getByRole("button", { name: "Abrir la videollamada" }).click(); await m.getByRole("button", { name: "Admitir al paciente" }).click(); await Promise.all([recibe(p), recibe(m)]);
+  docker("restart", process.env.APP_CONTENEDOR!); await Promise.all([recibe(p), recibe(m)]);
+  await expect(async () => { await m.getByRole("button", { name: /^(Silenciar|Activar micrófono)$/ }).click(); await expect(p.getByText("tiene el micrófono en silencio")).toBeVisible({ timeout: 3000 }); }).toPass({ timeout: 40_000 }); // la señalización volvió
+  for (const x of [ca, cm, ctx]) await x.close();
+});

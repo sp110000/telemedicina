@@ -9,7 +9,7 @@ img, video { max-width: 100%; }
 :focus-visible { outline: 3px solid var(--accion); outline-offset: 2px; border-radius: 4px; }
 .saltar { position: absolute; left: -999px; } .saltar:focus { left: 8px; top: 8px; background: #fff; padding: 10px; z-index: 9; }
 .ancho { width: min(1120px, 100% - 32px); margin-inline: auto; } .ancho.amplio { width: min(1480px, 100% - 32px); }
-.demo { background: var(--aviso-f); color: var(--aviso); font-size: 14px; border-bottom: 1px solid #e9b872; } .demo p { margin: 0; padding: 8px 0; }
+.demo { background: var(--aviso-f); color: var(--aviso); font-size: 14px; border-bottom: 1px solid #e9b872; } .demo p { margin-block: 0; padding: 8px 0; }
 .cabecera { border-bottom: 1px solid var(--linea); } .cabecera > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; padding-block: 10px; }
 .marca { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--tinta); text-decoration: none; min-height: 44px; } .marca svg { color: var(--marca); }
 nav.menu { display: flex; flex-wrap: wrap; gap: 2px; margin-inline: -10px; } nav.menu a, nav.menu button { min-height: 44px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 10px; color: var(--tinta); text-decoration: none; font: inherit; background: none; border: 0; cursor: pointer; }

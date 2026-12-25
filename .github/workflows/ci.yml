@@ -1,0 +1,51 @@
+name: CI
+on: { push: { branches: [main, "feature/**"] }, pull_request: {} }
+permissions: { contents: read }
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: telemedicina, POSTGRES_PASSWORD: telemedicina, POSTGRES_DB: telemedicina }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U telemedicina" --health-interval 5s --health-retries 10
+    env: { BETTER_AUTH_URL: "http://localhost:3000", DATABASE_URL: "postgresql://telemedicina:telemedicina@localhost:5432/telemedicina", ATENCION_REAL: "false", CORREO_BUZON_LOCAL: "1", WOMPI_ACTIVO: "1", CLAVE_DEMO: demo-local-123456, LIMITE_RESERVAS: "1000", TURN_URLS: "turn:127.0.0.1:3478?transport=udp,turn:127.0.0.1:3478?transport=tcp" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Claves de un solo uso
+        run: |
+          for v in BETTER_AUTH_SECRET LLAVE_DATOS CLAVE_RESPALDO; do echo "$v=$(openssl rand -base64 32)" >> "$GITHUB_ENV"; done
+          echo "TURN_SECRETO=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+      - run: npm run typecheck && npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Servidor y coturn
+        run: |
+          docker run -d --name tm-turn --network host -e TURN_SECRETO -e IP_PUBLICA=127.0.0.1 -v "$PWD/docker/coturn.sh:/c.sh:ro" --entrypoint /bin/sh coturn/coturn:4.6-alpine /c.sh
+          npm run db:migrar && npx tsx scripts/iniciar.ts && npm run sembrar-demo
+          npm start > /tmp/app.log 2>&1 &
+          for i in $(seq 40); do curl -sf localhost:3000/api/salud && break; sleep 1; done
+      - run: npm run test:e2e
+      - if: failure()
+        run: tail -50 /tmp/app.log
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./demo.sh
+      - name: Respaldo, destrucción y restauración
+        run: |
+          c() { docker compose --env-file .env.demo -p telemedicina-demo "$@"; }
+          q() { c exec -T base psql -U telemedicina -Atc "select (select count(*) from cita),(select count(*) from auditoria),(select md5(string_agg(motivo_cif,'' order by id)) from cita)"; }
+          A=$(q); c exec -T app npm run -s respaldar
+          c rm -sf app base caddy; docker volume rm telemedicina-demo_base telemedicina-demo_archivos
+          c up -d --wait base; c run --rm --no-deps app sh -c 'node --import tsx scripts/restaurar.ts $(ls /respaldos/*.tmr|tail -1)'
+          test "$A" = "$(q)"

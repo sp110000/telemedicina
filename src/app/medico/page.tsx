@@ -20,6 +20,6 @@ export default async function P() {
   const lista = (t: string, fs: F[], vacio: string, larga = false) => <section className="caja"><h2>{t}</h2>{fs.length ? <ul className="lista">{fs.map(({ c, n, a }) => <li key={c.id} className="fila entre"><div><Link href={`/medico/citas/${c.id}`}><strong>{n} {a}</strong></Link><br /><span className="suave num">{larga ? fechaHora(c.inicio) : hora(c.inicio)}{c.citaOrigenId && " · Control"}</span></div><EstadoCita e={c.estado} /></li>)}</ul> : <p className="suave">{vacio}</p>}</section>;
   const deHoy = citas.filter((x) => diaIso(x.c.inicio) === hoy), espera = citas.filter((x) => enEspera(x.c.id));
   return (<div className="ancho"><Refrescar cada={8} /><h1>Consultas</h1>
-    {falta.length > 0 && <p className="alerta aviso">{atencionReal() ? "La agenda está cerrada." : "Antes de atender de verdad"} Falta: {falta.join(", ")}.</p>}
+    {falta.length > 0 && <p className="alerta aviso">{atencionReal() ? "La agenda está cerrada. Falta" : "Para atender de verdad falta"}: {falta.join(", ")}.</p>}
     <div className="dos"><div className="pila">{espera.length > 0 && lista("En espera", espera, "")}{lista("Hoy", deHoy, "No tienes consultas hoy.")}{lista("Próximas", citas.filter((x) => diaIso(x.c.inicio) > hoy), "No hay más consultas reservadas.", true)}</div>{lista("Documentos por entregar", faltan, "Estás al día.", true)}</div></div>);
 }
