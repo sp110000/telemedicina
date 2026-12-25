@@ -1,0 +1,51 @@
+# Cuatro servicios: aplicación, PostgreSQL, coturn y Caddy.
+name: telemedicina
+services:
+  base:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: telemedicina, POSTGRES_DB: telemedicina, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD}" }
+    volumes: ["base:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U telemedicina"], interval: 5s, retries: 20 }
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on: { base: { condition: service_healthy } }
+    environment:
+      DATABASE_URL: postgresql://telemedicina:${POSTGRES_PASSWORD}@base:5432/telemedicina
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?Falta BETTER_AUTH_URL}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Falta BETTER_AUTH_SECRET}
+      LLAVE_DATOS: ${LLAVE_DATOS:?Falta LLAVE_DATOS}
+      TURN_SECRETO: ${TURN_SECRETO:?Falta TURN_SECRETO}
+      TURN_URLS: ${TURN_URLS}
+      CLAVE_RESPALDO: ${CLAVE_RESPALDO:?Falta CLAVE_RESPALDO}
+      ATENCION_REAL: ${ATENCION_REAL:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      CORREO_NOMBRE: ${CORREO_NOMBRE:-Telemedicina}
+      CORREO_BUZON_LOCAL: ${CORREO_BUZON_LOCAL:-}
+      CLAVE_DEMO: ${CLAVE_DEMO:-}
+      WOMPI_ACTIVO: ${WOMPI_ACTIVO:-}
+      WOMPI_PUBLIC_KEY: ${WOMPI_PUBLIC_KEY:-}
+      WOMPI_INTEGRITY_SECRET: ${WOMPI_INTEGRITY_SECRET:-}
+      WOMPI_EVENTS_SECRET: ${WOMPI_EVENTS_SECRET:-}
+      WOMPI_PRIVATE_KEY: ${WOMPI_PRIVATE_KEY:-}
+      RESPALDOS_A_CONSERVAR: ${RESPALDOS_A_CONSERVAR:-14}
+    volumes: ["archivos:/datos/archivos", "respaldos:/respaldos"]
+  turn:
+    image: coturn/coturn:4.6-alpine
+    restart: unless-stopped
+    network_mode: host # abre muchos puertos UDP: por el puente de Docker sería lento
+    environment: { TURN_SECRETO: "${TURN_SECRETO}", IP_PUBLICA: "${IP_PUBLICA:?Falta IP_PUBLICA}", IP_PRIVADA: "${IP_PRIVADA:-}" }
+    volumes: ["./docker/coturn.sh:/coturn.sh:ro"]
+    entrypoint: ["/bin/sh", "/coturn.sh"]
+    logging: { driver: none } # sus registros traen direcciones IP
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: { app: { condition: service_healthy } }
+    ports: ["${PUERTO_HTTP:-80}:80", "${PUERTO_HTTPS:-443}:443"]
+    environment: { SITIO: "${SITIO:?Falta SITIO}" }
+    volumes: ["./docker/Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+volumes: { base: {}, archivos: {}, respaldos: {}, caddy: {} }
