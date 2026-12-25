@@ -1,41 +1,51 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { leerHorario, leerProfesionales, pagina } from "./armar.mjs";
-import { atiende, hora, proximos } from "./sitio/agenda.js";
+import { leerHorario, leerProfesionales, paginas } from "./armar.mjs";
+import { atiende, hora, primeras, proximos } from "./sitio/agenda.js";
 
 const html = readFileSync(new URL("./sitio/index.html", import.meta.url), "utf8");
 const leer = (l) => leerProfesionales(l, "2026-12-25");
-const armar = (l, o) => pagina(html, leer(l).profesionales, o);
+const todas = (l, o) => paginas(html, leer(l).profesionales, o);
+const armar = (l, o) => todas(l, o)[""];
 const ANA = "Ana Ficticia | Médica general | 001 | +57 300 000 0001 | 50000";
 const LUIS = "Luis <$&> | Psicólogo | 002 | 573000000002 | 1080000";
-const tarjetas = (p) => p.match(/<article class="persona".*?<\/article>/gs) ?? [];
+const perfiles = (l) => { const { "": _, ...resto } = todas(l); return Object.values(resto); };
 
 test("sin ningún profesional válido no se vende nada", () => {
   for (const l of ["", " \n ", "Ana Ficticia | Médica | 001 | 573000000001", "Ana Ficticia | Médica | | 573000000001 | 50000", "Ana Ficticia | Médica | 001 | 3000000001 | 50000", "Ana Ficticia | Médica | 001 | 573000000001 | $50.000", "Ana Ficticia | Médica | 001 | 573000000001 | 0", `${ANA} | hasta: 2026-12-24`]) {
     const p = armar(l);
     assert.match(p, /Todavía no se pueden pedir consultas/);
     assert.doesNotMatch(p, /wa\.me|\{\{|undefined/);
+    assert.deepEqual(perfiles(l), []);
   }
 });
 
-test("varios: cada uno con su número, su precio y en orden", () => {
-  const f = tarjetas(armar(`${ANA}\r\n\n${LUIS}\n`));
-  assert.equal(f.length, 2);
-  for (const x of ["Ana Ficticia</h2>", "$50.000 COP", "wa.me/573000000001?text=Hola", "con%20Ana%20Ficticia"]) assert.ok(f[0].includes(x), x);
-  assert.ok(!f[0].includes("573000000002"));
-  for (const x of ["Luis &#60;$&#38;&#62;</h2>", "Registro 002", "$1.080.000 COP", "wa.me/573000000002?text=Hola"]) assert.ok(f[1].includes(x), x);
-  assert.match(armar(`${ANA}\n${LUIS}`), /class="buscar"/);
+test("tablero: una foto por profesional, en orden, y cada una abre su perfil", () => {
+  const t = todas(`${ANA}\r\n\n${LUIS}\n${ANA}`), fotos = t[""].match(/<li class="anuncio".*?<\/li>/gs);
+  assert.deepEqual(Object.keys(t), ["", "ana-ficticia", "luis", "ana-ficticia-2"]);
+  assert.deepEqual(fotos.map((x) => /href="\/(.+?)\/"/.exec(x)[1]), ["ana-ficticia", "luis", "ana-ficticia-2"]);
+  assert.ok(fotos[0].includes("$50.000 COP") && fotos[0].includes('class="foto"'));
+  assert.doesNotMatch(t[""], /wa\.me/);
+  assert.match(t[""], /class="buscar"/);
   assert.doesNotMatch(armar(ANA), /class="buscar"/);
 });
 
+test("perfil: solo su número, su precio y su dirección", () => {
+  const [ana, luis] = perfiles(`${ANA}\n${LUIS}`);
+  for (const x of ["Ana Ficticia</h1>", "$50.000 COP", "wa.me/573000000001?text=Hola", "con%20Ana%20Ficticia", 'rel="canonical" href="https://telemedicina.historiasclinicas.net/ana-ficticia/"', 'href="/"']) assert.ok(ana.includes(x), x);
+  assert.ok(!ana.includes("573000000002"));
+  for (const x of ["Luis &#60;$&#38;&#62;</h1>", "Registro 002", "$1.080.000 COP", "wa.me/573000000002?text=Hola"]) assert.ok(luis.includes(x), x);
+});
+
 test("abierta: dice que es pagado, sin inventar opiniones ni recomendar", () => {
-  const p = armar(ANA);
-  assert.match(p, /pagan por aparecer aquí\. No es una recomendación/);
+  for (const p of Object.values(todas(ANA))) {
+  assert.match(p, /pagan por aparecer aquí; no es una recomendación/);
   assert.match(p, /te devuelve el dinero/);
   assert.match(p, /href="tel:123"/);
   assert.match(p, /Google Meet/);
   assert.doesNotMatch(p, /opiniones|estrellas|Todavía no se|en preparación|\{\{|undefined/i);
+  }
 });
 
 test("una línea mala se avisa sin mostrarla y no tumba a las demás; la de títulos se ignora", () => {
@@ -54,7 +64,12 @@ test("datos opcionales: los malos se dejan por fuera con aviso; el plan vence al
   const malos = leer(`${ANA} | horario: siempre | duracion: 5 | foto: ../x.png | hasta: 2026-02-31 | constructor: x | suelto`);
   assert.equal(malos.profesionales.length, 1);
   assert.equal(malos.avisos.length, 6);
-  assert.doesNotMatch(tarjetas(pagina(html, malos.profesionales))[0], /data-horario/);
+  assert.doesNotMatch(Object.values(paginas(html, malos.profesionales)).join(""), /data-horario/);
+});
+
+test("la foto con el nombre de la persona sale sola", () => {
+  assert.match(armar("Santiago Polo | Médico general | 001 | 573000000001 | 50000"), /src="\/fotos\/santiago-polo\.jpg"/);
+  assert.doesNotMatch(armar(ANA), /<img class="foto"/);
 });
 
 test("horarios", () => {
@@ -76,26 +91,29 @@ test("disponible y próximas horas, siempre en hora de Colombia", () => {
   assert.deepEqual(d[0], { nombre: "hoy", fecha: "25 dic", horas: [540, 570] });
   assert.deepEqual(d[1].horas, []);
   assert.deepEqual([d[3].nombre, d[3].fecha, d[3].horas], ["lunes", "28 dic", [480, 510]]);
+  const todoElDia = proximos(leerHorario("lun-dom 0-24"), 30, viernes("22:15"));
+  assert.deepEqual([primeras(todoElDia[0]), primeras(todoElDia[1])], [[1410], [420, 450, 480, 510]]);
+  assert.deepEqual(primeras(proximos(leerHorario("sab 1-3"), 60, viernes("08:00"))[1]), [60, 120]);
   assert.deepEqual([hora(0), hora(720), hora(810)], ["12:00 a. m.", "12:00 p. m.", "1:30 p. m."]);
 });
 
 test("oferta a profesionales: precio y WhatsApp solo si están configurados", () => {
-  assert.match(armar(ANA), /<a class="boton" href="https:\/\/academia\.historiasclinicas\.net\/contacto">Publicar/);
+  assert.match(armar(ANA), /href="https:\/\/academia\.historiasclinicas\.net\/contacto">Publicar mi perfil</);
   assert.doesNotMatch(armar(ANA), /al mes/);
   const p = armar(ANA, { contacto: "573000000009", plan: "30000" });
-  assert.match(p, /Cuesta \$30\.000 COP al mes/);
+  assert.match(p, /Publicar mi perfil: \$30\.000 COP al mes/);
   assert.match(p, /href="https:\/\/wa\.me\/573000000009\?text=/);
 });
 
 test("solo código y recursos propios, sin formularios", () => {
-  const p = armar(ANA);
+  const p = perfiles(ANA)[0];
   assert.match(html, /default-src 'none'; script-src 'self';/);
   assert.match(html, /form-action 'none'/);
-  assert.deepEqual(p.match(/<script\b[^>]*>/g), ['<script type="module" src="agenda.js">']);
+  assert.deepEqual(p.match(/<script\b[^>]*>/g), ['<script type="module" src="/agenda.js">']);
   assert.doesNotMatch(p, /<form\b|\son\w+=/);
   assert.doesNotMatch(readFileSync(new URL("./sitio/agenda.js", import.meta.url), "utf8"), /fetch|XMLHttp|localStorage|cookie|innerHTML/);
-  assert.match(html, /rel="canonical" href="https:\/\/telemedicina\.historiasclinicas\.net\/"/);
+  assert.match(html, /rel="canonical" href="https:\/\/telemedicina\.historiasclinicas\.net\/\{\{RUTA\}\}"/);
   const recursos = [...html.matchAll(/(?:src="|url\(|<link rel="(?:icon|preload)" href=")([^")]+)/g)].map((m) => m[1]);
   assert.ok(recursos.length >= 6);
-  for (const x of recursos) assert.ok(existsSync(new URL(`./sitio/${x}`, import.meta.url)), x);
+  for (const x of recursos) assert.ok(existsSync(new URL(`./sitio${x}`, import.meta.url)), x);
 });
