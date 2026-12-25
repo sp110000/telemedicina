@@ -7,6 +7,8 @@ const SITIO = fileURLToPath(new URL("./sitio", import.meta.url));
 const e = (x) => String(x).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const pesos = (x) => `$${x.replace(/\B(?=(\d{3})+$)/g, ".")} COP`;
 const movil = (x) => { const n = x.replace(/[\s+-]/g, ""); return /^57\d{10}$/.test(n) ? n : null; };
+/** «69999», «69.999» o «$ 69.999» → «69999». Otra cosa queda igual y no pasa la revisión. */
+const monto = (x) => { const n = x.trim().replace(/^\$\s*/, ""); return /^\d{1,3}(\.\d{3})+$/.test(n) ? n.replaceAll(".", "") : n; };
 const PRECIO = /^[1-9]\d{0,8}$/;
 const llano = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const DIAS = ["dom", "lun", "mar", "mie", "jue", "vie", "sab"];
@@ -45,7 +47,7 @@ export function leerProfesionales(lista, hoy = hoyColombia()) {
   const profesionales = [], avisos = [];
   lista.split(/\r?\n/).forEach((linea, i) => {
     if (!linea.trim()) return;
-    const [nombre, profesion, registro, numero = "", precio = "", ...extra] = linea.split("|").map((x) => x.trim()), whatsapp = movil(numero);
+    const [nombre, profesion, registro, numero = "", valor = "", ...extra] = linea.split("|").map((x) => x.trim()), whatsapp = movil(numero), precio = monto(valor);
     if (!nombre || !profesion || !registro || !whatsapp || !PRECIO.test(precio)) {
       if (llano(nombre) !== "nombre completo") avisos.push(`la línea ${i + 1} no se publicó: revisa los cinco primeros datos.`);
       return;
@@ -104,7 +106,7 @@ export function paginas(html, profesionales, { contacto = "", plan = "" } = {}) 
   });
   const armar = (partes) => {
     const todo = {
-      PLAN: PRECIO.test(plan.trim()) ? `: ${pesos(plan.trim())} al mes` : "",
+      PLAN: PRECIO.test(monto(plan)) ? `: ${pesos(monto(plan))} al mes` : "",
       CONTACTO: numero ? `https://wa.me/${numero}?text=${encodeURIComponent("Hola, soy profesional de la salud y quiero publicar mi perfil en historiasclinicas.net.")}` : "https://academia.historiasclinicas.net/contacto",
       ...partes,
     };
@@ -132,7 +134,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const salida = process.argv[2] ?? "_pagina", v = process.env, contacto = v.TELEMEDICINA_CONTACTO ?? "", plan = v.TELEMEDICINA_PLAN ?? "";
   const { profesionales, avisos } = leerProfesionales(v.TELEMEDICINA_PROFESIONALES ?? "");
   if (contacto.trim() && !movil(contacto)) avisos.push("TELEMEDICINA_CONTACTO no sirve: usa 57 y diez dígitos.");
-  if (plan.trim() && !PRECIO.test(plan.trim())) avisos.push("TELEMEDICINA_PLAN no sirve: usa solo números.");
+  if (plan.trim() && !PRECIO.test(monto(plan))) avisos.push("TELEMEDICINA_PLAN no sirve: usa solo números.");
   cpSync(SITIO, salida, { recursive: true });
   rmSync(`${salida}/fotos/LEEME.txt`, { force: true });
   for (const [ruta, html] of Object.entries(paginas(readFileSync(`${SITIO}/index.html`, "utf8"), profesionales, { contacto, plan }))) {
