@@ -37,7 +37,7 @@ Los cinco primeros datos son obligatorios y van en ese orden: nombre, profesión
 | `foto` | Súbela a `pagina/sitio/fotos/` con el nombre de la persona (`ana-ficticia.jpg`) y sale sola; con otro nombre, escribe `foto: archivo.jpg`. Que sea de frente, cuadrada, de unos 1000 píxeles, y con su permiso. **Es lo primero que ve el paciente**; sin ella salen las iniciales |
 | `hasta` | Último día pagado, `2027-01-31`. Después el perfil sale solo |
 
-- **«Disponible ahora»** aparece mientras la persona está en su horario. No sabe si está ocupada: por eso ella confirma por WhatsApp. Si no va a atender, quítale el `horario`.
+- **«Disponible ahora» (verde) y «No disponible» (rojo)** salen del horario de cada persona. No sabe si está ocupada: por eso ella confirma por WhatsApp. Si no va a atender, quítale el `horario`.
 - Cada profesional tiene su propia dirección para compartir, según su nombre: `telemedicina.historiasclinicas.net/ana-ficticia/`.
 - La agenda propone horas, no las reserva. Dos pacientes pueden pedir la misma.
 - **Todo lo de la lista será público**, también en el registro de cada publicación, incluida la fecha `hasta`.

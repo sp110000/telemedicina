@@ -26,6 +26,13 @@ export const primeras = (d) => { const claras = d.nombre === "hoy" ? d.horas : d
 const enlace = (numero, texto) => `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
 const nodo = (tipo, texto, clase) => { const n = document.createElement(tipo); if (texto) n.textContent = texto; if (clase) n.className = clase; return n; };
 
+/** Verde o rojo, y siempre con palabras. Quien no publica su horario no lleva ninguno. */
+function marcar(tarjeta, ahora) {
+  tarjeta.classList.toggle("ahora", ahora);
+  tarjeta.classList.toggle("cerrado", !ahora);
+  tarjeta.querySelector(".estado span:last-child").textContent = ahora ? "Disponible ahora" : "No disponible";
+}
+
 function encender(tarjeta) {
   const { numero, nombre } = tarjeta.dataset, horario = JSON.parse(tarjeta.dataset.horario), duracion = +tarjeta.dataset.duracion;
   const citas = tarjeta.querySelector(".citas"), boton = citas.querySelector(".boton"), texto = boton.querySelector("b"), pie = citas.querySelector(".cuando");
@@ -42,7 +49,7 @@ function encender(tarjeta) {
     const nueva = JSON.stringify([ahora, desde, todo, lista]);
     if (nueva === firma) return;
     firma = nueva;
-    tarjeta.classList.toggle("ahora", ahora);
+    marcar(tarjeta, ahora);
     texto.textContent = ahora ? "Disponible ahora" : normal.texto;
     boton.href = ahora ? enlace(numero, `Hola, vi en historiasclinicas.net que ${nombre} está en su horario de atención. ¿Me puede atender ahora por videollamada?`) : normal.href;
     pie.textContent = ahora ? "Está en su horario. Escríbele y te confirma si puede atenderte ya." : primero ? `Atiende ${primero.nombre === "hoy" || primero.nombre === "mañana" ? primero.nombre : `el ${primero.nombre} ${primero.fecha}`} desde las ${hora(primero.horas[0])}, hora de Colombia` : "Pregúntale su próximo horario.";
@@ -93,7 +100,7 @@ if (typeof document !== "undefined") {
   const agendas = [...document.querySelectorAll(".persona[data-horario]")].map(encender);
   for (const t of tarjetas) if (t.dataset.horario) {
     const horario = JSON.parse(t.dataset.horario);
-    agendas.push(() => t.classList.toggle("ahora", atiende(horario, Date.now())));
+    agendas.push(() => marcar(t, atiende(horario, Date.now())));
   }
   const refrescar = () => { agendas.forEach((f) => f()); aplicar(); };
   refrescar();

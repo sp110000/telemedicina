@@ -24,8 +24,8 @@
   <style>
     @font-face { font-family: Instrument; font-weight: 400; font-display: swap; src: url(/fuentes/InstrumentSans_400Regular.ttf); }
     @font-face { font-family: Instrument; font-weight: 600; font-display: swap; src: url(/fuentes/InstrumentSans_600SemiBold.ttf); }
-    /* Los colores de historiasclinicas.net: tinta, papel y el pulso naranja, que aquí solo significa «disponible ahora». */
-    :root { --tinta: #051a36; --suave: #52627a; --linea: #d5dde8; --papel: #f1f5fa; --pulso: #ff6a13; }
+    /* Los colores de historiasclinicas.net: tinta, papel y el pulso naranja. Verde y rojo solo dicen si está disponible. */
+    :root { --tinta: #051a36; --suave: #52627a; --linea: #d5dde8; --papel: #f1f5fa; --pulso: #ff6a13; --si: #13803d; --no: #b42318; }
     *, *::before, *::after { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
     body { margin: 0; background: #fff; color: var(--tinta); font: 400 18px/1.5 Instrument, system-ui, sans-serif; overflow-x: clip; }
@@ -68,8 +68,11 @@
     .anuncio b { font-weight: 600; }
     .foto { display: grid; place-items: center; width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 14px; object-fit: cover; background: var(--papel); font-size: clamp(54px, 9vw, 92px); font-weight: 600; letter-spacing: -.03em; }
     .anuncio:only-child .foto { aspect-ratio: 1; }
-    .estado { display: none; position: absolute; bottom: 8px; left: 8px; align-items: center; gap: 7px; padding: 5px 10px; white-space: nowrap; border-radius: 999px; background: var(--pulso); font-size: 13px; font-weight: 600; }
-    .ahora .estado { display: flex; }
+    .estado { display: none; position: absolute; bottom: 8px; left: 8px; align-items: center; gap: 7px; padding: 5px 10px; white-space: nowrap; border-radius: 999px; background: var(--si); color: #fff; font-size: 13px; font-weight: 600; }
+    .ahora .estado, .cerrado .estado { display: flex; }
+    .cerrado .estado { background: var(--no); }
+    .persona .estado { position: static; justify-content: center; min-height: 54px; font-size: 19px; }
+    .persona.ahora .estado { display: none; }
 
     /* Perfil: lo que se abre al tocar la foto. */
     .volver { display: inline-block; padding-block: 10px; margin-bottom: 8px; }
@@ -84,12 +87,12 @@
     .boton { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 54px; padding: 10px 22px; border-radius: 999px; background: var(--tinta); color: #fff; font-size: 19px; text-align: center; text-decoration: none; }
     .boton b { font-weight: 600; }
     .boton:hover { background: #123463; }
-    .ahora .boton { background: var(--pulso); color: var(--tinta); }
-    .ahora .boton:hover { background: #ff8238; }
-    .ahora .boton:focus-visible { outline-color: var(--tinta); }
-    .punto { display: none; width: 11px; height: 11px; border-radius: 50%; background: var(--tinta); }
+    .ahora .boton { background: var(--si); }
+    .ahora .boton:hover { background: #0d6530; }
+    .punto { display: none; flex: none; width: 11px; height: 11px; border-radius: 50%; background: #fff; }
+    .cerrado .estado .punto { display: block; }
     .ahora .punto { display: block; animation: late 2s ease-out infinite; }
-    @keyframes late { from { box-shadow: 0 0 0 0 #051a3699; } to { box-shadow: 0 0 0 11px #051a3600; } }
+    @keyframes late { from { box-shadow: 0 0 0 0 #fffc; } to { box-shadow: 0 0 0 9px #fff0; } }
     .claro { background: var(--papel); color: var(--tinta); }
     .claro:hover { background: var(--linea); }
     .pasos { counter-reset: p; list-style: none; padding: 0; margin: 28px 0; }
