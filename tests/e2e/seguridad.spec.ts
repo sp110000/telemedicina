@@ -18,6 +18,8 @@ test("cambiar identificadores no abre nada ajeno", async ({ browser }) => {
   const e = async (c: BrowserContext, u: string) => { const r = await c.request.get(u, { maxRedirects: 0 }); return r.status(); };
   // Dueños
   expect(await e(A.ctx, `/api/archivos/${doc}`)).toBe(200); expect(await e(A.ctx, `/api/archivos/${comp}`)).toBe(200); expect(await e(cm, `/api/archivos/${doc}`)).toBe(200); expect(await e(ca, `/api/archivos/${comp}`)).toBe(200);
+  // El archivo que lee el consultorio: mismos nombres de campo que su lector
+  expect(await (await cm.request.get(`/api/citas/${A.id}/paciente`)).json()).toMatchObject({ formato: "historiasclinicas.net/telemedicina-paciente", version: 1, paciente: { nombres: "Paciente", primerApellido: "Sintético", tipoDocumento: "CC", fechaNacimiento: "1990-05-20", telefono: "3000000000", contactoEmergencia: "Contacto Ficticio · 3000000001" } });
   // Otro paciente y un visitante
   for (const c of [cb, nadie]) for (const u of [`/api/archivos/${doc}`, `/api/archivos/${comp}`, `/api/citas/${A.id}/paciente`]) expect(await e(c, u), u).toBe(404);
   for (const u of ["", "/control", "/sala", "/preparar"]) expect([404, 307]).toContain(await e(cb, `/mi/citas/${A.id}${u}`));
