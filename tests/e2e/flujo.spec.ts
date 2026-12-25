@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import { expect, test } from "@playwright/test";
-import { aprobar, espiar, estado, medir, pdf, prepararse, recibe, reservar, subirComprobante, bd } from "./ayudas";
+import { aprobar, espiar, estado, medir, pdf, prepararse, recibe, reservar, subirComprobante, bd, despejar } from "./ayudas";
 
+test.beforeEach(despejar);
 test("de la reserva al control, con dos navegadores y sin tocar la base", async ({ playwright, baseURL }) => {
   test.setTimeout(240_000);
   const o = { executablePath: test.info().project.use.launchOptions?.executablePath, args: test.info().project.use.launchOptions?.args };
@@ -60,7 +61,7 @@ test("de la reserva al control, con dos navegadores y sin tocar la base", async 
     expect(fs.readFileSync(await bajada.path()).equals(original)).toBe(true);
     // Control sin volver a escribir los datos
     await p.getByRole("link", { name: "Reservar un control" }).click();
-    await p.locator(".horas label").nth(2).click(); await p.getByLabel("Motivo de la consulta").fill("Control sintético");
+    await p.locator(".dias button").nth(1).click(); await p.locator(".horas label").nth(2).click(); await p.getByLabel("Motivo de la consulta").fill("Control sintético");
     for (const x of await p.getByRole("checkbox").all()) await x.check();
     await p.getByRole("button", { name: "Reservar", exact: true }).click();
     await p.waitForURL((u) => /\/mi\/citas\/[0-9a-f-]{36}$/.test(u.pathname) && !u.pathname.endsWith(id));

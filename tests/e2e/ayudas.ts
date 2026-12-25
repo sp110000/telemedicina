@@ -21,6 +21,7 @@ export const persona = () => { n++; return { nombres: "Paciente", apellidos: `Si
 /** Reserva por la interfaz. Devuelve el id de la cita. */
 export async function reservar(p: Page, d = persona(), o: { indice?: number; menor?: boolean } = {}) {
   await p.goto("/reservar");
+  if (o.indice != null) await p.locator(".dias button").nth(1).click(); // mañana: siempre hay cupo
   await p.locator(".horas label").nth(o.indice ?? 0).click();
   await p.getByLabel("Nombres").fill(d.nombres); await p.getByLabel("Apellidos").fill(d.apellidos);
   await p.getByLabel("Número de documento").fill(d.documento); await p.getByLabel("Fecha de nacimiento").fill(d.nacimiento);
@@ -92,3 +93,5 @@ export async function recibe(p: Page, espera = 40_000) {
   await expect.poll(async () => { const a = await medir(p); await p.waitForTimeout(1200); const b = await medir(p); return b.cuadros > a.cuadros + 3 && b.audio > a.audio && b.energia > a.energia; }, { timeout: espera }).toBe(true);
   return medir(p);
 }
+/** Libera la agenda sintética: cada prueba empieza con el próximo horario disponible. */
+export const despejar = async () => { await bd.query("update cita set estado='cancelada' where estado in ('pendiente_pago','confirmada','en_curso','cerrada')"); await bd.query("delete from limite"); };

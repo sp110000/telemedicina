@@ -11,7 +11,7 @@ export function Horarios({ libres, error }: { libres: string[]; error?: string }
   const horas = dias.find(([x]) => x === d)?.[1] ?? dias[0][1];
   return (<fieldset aria-describedby="zona"><legend>Elige el horario</legend>
     <p id="zona" className="suave">Hora de Colombia.</p>
-    <div className="dias" role="group" aria-label="Día">{dias.map(([x, hs]) => { const q = new Date(hs[0]); return <button type="button" key={x} aria-pressed={x === d} aria-label={x} onClick={() => setD(x)}>{sem.format(q)}<b>{num.format(q)}</b>{mes.format(q)}</button>; })}</div>
+    <div className="dias" role="group" aria-label="Día">{dias.map(([x, hs]) => { const q = new Date(hs[0]); return <button type="button" key={x} aria-pressed={x === d} onClick={() => setD(x)}>{sem.format(q)} <b>{num.format(q)}</b> {mes.format(q)}</button>; })}</div>
     <div className="horas" role="radiogroup" aria-label="Hora" key={d}>{horas.map((h) => <label key={h}><input type="radio" name="inicio" value={h} required />{hora.format(new Date(h))}</label>)}</div>
     {error && <p role="alert" className="alerta mal" style={{ marginTop: 12 }}>{error}</p>}
   </fieldset>);
