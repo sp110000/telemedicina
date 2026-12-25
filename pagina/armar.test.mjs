@@ -13,7 +13,7 @@ const LUIS = "Luis <$&> | Psicólogo | 002 | 573000000002 | 1080000";
 const perfiles = (l) => { const { "": _, ...resto } = todas(l); return Object.values(resto); };
 
 test("sin ningún profesional válido no se vende nada", () => {
-  for (const l of ["", " \n ", "Ana Ficticia | Médica | 001 | 573000000001", "Ana Ficticia | Médica | | 573000000001 | 50000", "Ana Ficticia | Médica | 001 | 3000000001 | 50000", "Ana Ficticia | Médica | 001 | 573000000001 | $50.000", "Ana Ficticia | Médica | 001 | 573000000001 | 0", `${ANA} | hasta: 2026-12-24`]) {
+  for (const l of ["", " \n ", "Ana Ficticia | Médica | 001 | 573000000001", "Ana Ficticia | Médica | | 573000000001 | 50000", "Ana Ficticia | Médica | 001 | 3000000001 | 50000", "Ana Ficticia | Médica | 001 | 573000000001 | 50.00", "Ana Ficticia | Médica | 001 | 573000000001 | 0", `${ANA} | hasta: 2026-12-24`]) {
     const p = armar(l);
     assert.match(p, /Todavía no se pueden pedir consultas/);
     assert.doesNotMatch(p, /wa\.me|\{\{|undefined/);
@@ -70,6 +70,12 @@ test("datos opcionales: los malos se dejan por fuera con aviso; el plan vence al
 test("la foto con el nombre de la persona sale sola", () => {
   assert.match(armar("Santiago Polo | Médico general | 001 | 573000000001 | 50000"), /src="\/fotos\/santiago-polo\.jpg"/);
   assert.doesNotMatch(armar(ANA), /<img class="foto"/);
+});
+
+test("el precio se entiende con o sin puntos y signo", () => {
+  for (const x of ["69999", "69.999", "$69.999", "$ 69.999"]) assert.equal(leer(`Ana | Médica | 001 | 573000000001 | ${x}`).profesionales[0]?.precio, "69999", x);
+  assert.equal(leer("Ana | Médica | 001 | 573000000001 | 1.080.000").profesionales[0].precio, "1080000");
+  for (const x of ["69,999", "69.99", "69.9999", "1.08.000", "0.500", "gratis"]) assert.equal(leer(`Ana | Médica | 001 | 573000000001 | ${x}`).profesionales.length, 0, x);
 });
 
 test("horarios", () => {

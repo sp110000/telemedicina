@@ -27,7 +27,7 @@ Ana Ficticia | Médica general | 000001 | 573000000001 | 50000 | horario: lun-vi
 Luis Ficticio | Psicólogo | 000002 | 573000000002 | 80000 | horario: lun-jue 17-20:30 | duracion: 45 | sobre: Terapia para adultos.
 ```
 
-Los cinco primeros datos son obligatorios y van en ese orden: nombre, profesión, registro, WhatsApp (`57` y diez dígitos) y precio (solo números). Los demás son opcionales, en cualquier orden:
+Los cinco primeros datos son obligatorios y van en ese orden: nombre, profesión, registro, WhatsApp (`57` y diez dígitos) y precio (`50000` o `50.000`). Los demás son opcionales, en cualquier orden:
 
 | Dato | Ejemplo |
 |---|---|
