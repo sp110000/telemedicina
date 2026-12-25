@@ -3,7 +3,7 @@ import type { WebSocket } from "ws";
 
 export type RolSala = "medico" | "paciente";
 type Punto = { ws: WebSocket; par: string };
-export type Sala = { medico?: Punto; paciente?: Punto; admitido: boolean };
+export type Sala = { medico?: Punto; paciente?: Punto; admitido: boolean; desde?: number };
 
 /**
  * Salas abiertas, en memoria. Next y el servidor de WebSocket corren en el mismo proceso pero cargan
@@ -17,14 +17,14 @@ export const enviar = (ws: WebSocket | undefined, m: object) => { if (ws?.readyS
 export function avisarEstado(citaId: string) {
   const s = salas.get(citaId);
   if (!s) return;
-  const base = { t: "estado", medico: !!s.medico, paciente: !!s.paciente, admitido: s.admitido };
+  const base = { t: "estado", medico: !!s.medico, paciente: !!s.paciente, admitido: s.admitido, lleva: s.desde ? Date.now() - s.desde : 0 };
   for (const rol of ["medico", "paciente"] as const) {
     const otro = s[rol === "medico" ? "paciente" : "medico"];
     // Las credenciales TURN y el par solo llegan cuando el médico ya admitió al paciente.
     enviar(s[rol]?.ws, { ...base, ...(s.admitido && { par: otro?.par ?? null, ice: servidoresIce(`${citaId.slice(0, 8)}-${rol}`) }) });
   }
 }
-export function admitir(citaId: string) { const s = salas.get(citaId); if (s) { s.admitido = true; avisarEstado(citaId); } }
+export function admitir(citaId: string) { const s = salas.get(citaId); if (s) { s.admitido = true; s.desde ??= Date.now(); avisarEstado(citaId); } }
 /** Expulsa a los dos. Quien vuelva a conectarse pasa otra vez por la autorización, que mira el estado de la cita. */
 export function cerrarSala(citaId: string, motivo: "cerrada" | "cancelada" | "reprogramada") {
   const s = salas.get(citaId);

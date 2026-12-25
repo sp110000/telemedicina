@@ -1,3 +1,4 @@
+import "./src/lib/entorno";
 import { createServer } from "node:http";
 import { parse } from "node:url";
 import next from "next";
@@ -25,15 +26,15 @@ web.on("upgrade", async (q, socket, cabeza) => {
     const ok = q.headers.origin === new URL(baseUrl()).origin && ["medico", "paciente"].includes(rol) && /^[0-9a-f-]{36}$/.test(par)
       && (await autorizarSala(citaId, rol, new Headers({ cookie: q.headers.cookie ?? "" })));
     if (!ok) { socket.write("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n"); return void socket.destroy(); }
-    wss.handleUpgrade(q, socket, cabeza, (ws) => entrar(ws, citaId, rol, par, !!ok.admitidoEn));
+    wss.handleUpgrade(q, socket, cabeza, (ws) => entrar(ws, citaId, rol, par, ok.admitidoEn));
   } catch { socket.destroy(); }
 });
 
 const vivos = new WeakSet<WebSocket>();
-function entrar(ws: WebSocket, citaId: string, rol: RolSala, par: string, admitido: boolean) {
-  const sala = salas.get(citaId) ?? { admitido };
+function entrar(ws: WebSocket, citaId: string, rol: RolSala, par: string, admitidoEn: Date | null) {
+  const sala = salas.get(citaId) ?? { admitido: false };
   salas.set(citaId, sala);
-  if (admitido) sala.admitido = true;
+  if (admitidoEn) { sala.admitido = true; sala.desde = admitidoEn.getTime(); }
   // Una conexión por persona: la nueva reemplaza a la anterior.
   const anterior = sala[rol];
   sala[rol] = { ws, par };

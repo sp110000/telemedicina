@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema, type Tx } from "@/db";
 import { auditar, type Actor } from "./auditoria";
@@ -120,4 +120,24 @@ export async function bloquear(m: Medico, desde: string, hasta: string, motivo: 
     if (c) throw new ErrorReserva("Hay citas en esas fechas. Reprográmalas primero.");
     await tx.insert(schema.bloqueo).values({ id: randomUUID(), medicoId: m.id, desde: a, hasta: b, motivo });
   });
+}
+
+/** Revocar antes o durante la consulta la cancela. Si ya se pagó, el dinero queda por devolver. Después de cerrar, solo se registra. */
+export async function revocarConsentimiento(citaId: string, actor: Actor) {
+  const cancela = await db.transaction(async (tx) => {
+    const [c] = await tx.select().from(schema.cita).where(eq(schema.cita.id, citaId)).for("update");
+    const [k] = await tx.update(schema.consentimiento).set({ revocadoEn: new Date() }).where(and(eq(schema.consentimiento.citaId, citaId), isNull(schema.consentimiento.revocadoEn))).returning();
+    if (!k) throw new ErrorReserva("Ya estaba revocado.");
+    const activa = ["pendiente_pago", "confirmada", "en_curso"].includes(c.estado);
+    if (activa) {
+      await tx.update(schema.cita).set({ estado: "cancelada" }).where(eq(schema.cita.id, citaId));
+      // Un comprobante en revisión lo resuelve el administrador: si el dinero llegó, quedará por devolver.
+      await tx.update(schema.pago).set({ estado: "vencido", actualizadoEn: new Date() }).where(and(eq(schema.pago.citaId, citaId), inArray(schema.pago.estado, ["pendiente", "rechazado"])));
+      await tx.update(schema.pago).set({ porDevolver: true }).where(and(eq(schema.pago.citaId, citaId), eq(schema.pago.estado, "aprobado"), gt(schema.pago.montoCop, 0)));
+    }
+    await auditar(actor, "consentimiento.revocar", "cita", citaId, { cancelaCita: activa }, tx);
+    return activa;
+  });
+  if (cancela) cerrarSala(citaId, "cancelada");
+  return cancela;
 }

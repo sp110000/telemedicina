@@ -29,7 +29,8 @@ export async function cambiarPago(tx: Tx, donde: { citaId: string } | { referenc
   const set: Partial<typeof pago.$inferInsert> = { ...extra, estado: nuevo, actualizadoEn: new Date() };
   if (nuevo === "aprobado") {
     // Pagó tarde: se confirma si el horario sigue libre; si no, queda por devolver.
-    if (c.estado === "pendiente_pago") await tx.update(cita).set({ estado: "confirmada" }).where(eq(cita.id, c.id));
+    if (c.estado === "pendiente_pago" && c.inicio < new Date()) { await tx.update(cita).set({ estado: "vencida" }).where(eq(cita.id, c.id)); set.porDevolver = true; }
+    else if (c.estado === "pendiente_pago") await tx.update(cita).set({ estado: "confirmada" }).where(eq(cita.id, c.id));
     else if (c.estado !== "vencida" || c.inicio < new Date() || !(await recuperar(tx, c.id))) set.porDevolver = true;
   }
   if (nuevo === "vencido" && c.estado === "pendiente_pago") await tx.update(cita).set({ estado: "vencida" }).where(eq(cita.id, c.id));
